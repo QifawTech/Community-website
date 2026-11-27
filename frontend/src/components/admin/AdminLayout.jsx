@@ -1,0 +1,101 @@
+import React, { useState, useEffect } from 'react';
+import AdminSidebar from './AdminSidebar';
+
+const AdminLayout = ({ children }) => {
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [adminData, setAdminData] = useState(null); 
+
+  useEffect(() => {
+    const fetchAdmin = async () => {
+      try {
+        const res = await fetch('http://localhost:5000/api/admin/profile');
+        const data = await res.json();
+        setAdminData(data);
+      } catch (error) { console.error(error); }
+    };
+    fetchAdmin();
+  }, []);
+
+  const toggleMinimize = () => setIsMinimized(!isMinimized);
+
+  return (
+    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f8f9fa', width: '100%' }}>
+      
+      {/* === DESKTOP SIDEBAR === */}
+      <div 
+        className="d-none d-md-block"
+        style={{
+          width: isMinimized ? '85px' : '260px',
+          transition: 'width 0.3s ease',
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          height: '100vh',
+          backgroundColor: '#12161a',
+          zIndex: 1050,
+          overflow: 'hidden'
+        }}
+      >
+        <AdminSidebar 
+          adminData={adminData} 
+          isMinimized={isMinimized} 
+          toggleMinimize={toggleMinimize} 
+        />
+      </div>
+
+      {/* === MOBILE HEADER & SIDEBAR === */}
+      <div className="d-md-none" style={{ position: 'fixed', top: 0, left: 0, width: '100%', zIndex: 1050 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#12161a', padding: '12px 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button onClick={() => setIsMobileMenuOpen(true)} style={{ background: 'none', border: 'none', color: '#fff' }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <span style={{ color: '#fff', fontWeight: 'bold' }}>Admin Panel</span>
+          </div>
+        </div>
+      </div>
+
+      <div 
+        className={`d-md-none ${isMobileMenuOpen ? 'mobile-open' : ''}`} 
+        style={{ position: 'fixed', top: 0, left: 0, zIndex: 1060, transform: isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.3s', width: '260px', height: '100vh', backgroundColor: '#12161a', overflowY: 'auto' }}
+      >
+         <AdminSidebar adminData={adminData} isMinimized={false} toggleMinimize={() => setIsMobileMenuOpen(false)} />
+      </div>
+
+      {isMobileMenuOpen && (
+        <div 
+          style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} 
+          onClick={() => setIsMobileMenuOpen(false)}
+        ></div>
+      )}
+
+      {/* === MAIN CONTENT === */}
+      <div 
+        style={{ 
+          flexGrow: 1, 
+          padding: '30px', 
+          transition: 'margin-left 0.3s ease', 
+          marginLeft: isMinimized ? '85px' : '260px',
+          width: '100%',
+          minHeight: '100vh',
+          paddingTop: '30px' 
+        }}
+        className="main-content-responsive"
+      >
+        {children}
+      </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .main-content-responsive { 
+            margin-left: 0 !important; 
+            padding-top: 80px !important; 
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default AdminLayout;

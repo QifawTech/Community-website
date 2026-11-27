@@ -1,0 +1,313 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  password     String
+  role         String   @default("businessman")
+  status       String   @default("pending")
+  fullName     String?
+  phone        String?
+  profileImage String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  batchId Int?
+  batch   Batch? @relation(fields: [batchId], references: [id])
+
+  business            Business?
+  notifications       Notification[]
+  registrations       Registration[]
+  posts               Post[]
+  comments            Comment[]
+  applicants          Applicant[]
+  likes               Like[]
+  coverImage          String?        @db.Text
+  skills              String?
+  socialLinks         String?        @db.Text
+  privacySettings     String?        @db.Text
+  projects            Project[]
+  sentConnections     Connection[]   @relation("Sender")
+  receivedConnections Connection[]   @relation("Receiver")
+  chats               Chat[]         @relation("ChatUsers")
+  messages            Message[]
+  sentInvitations     Invitation[]   @relation("SentInvitations")
+  referredById        Int?
+  referredBy          User?          @relation("UserReferrals", fields: [referredById], references: [id])
+  referredUsers       User[]         @relation("UserReferrals")
+
+  @@index([status])
+  @@index([role])
+  @@index([batchId])
+  @@index([referredById])
+  @@index([createdAt])
+}
+
+model Business {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @unique
+  businessName String
+  categoryName String?
+  phone        String
+  address      String?
+  city         String?
+  website      String?
+  description  String?
+  designation  String?
+  fullName     String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([city])
+  @@index([categoryName])
+  @@index([businessName])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  message   String
+  type      String?  @default("message")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  icon        String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+
+  @@index([status])
+}
+
+model Event {
+  id            Int      @id @default(autoincrement())
+  title         String
+  type          String
+  description   String?
+  date          String
+  startTime     String
+  endTime       String
+  mode          String
+  location      String?
+  link          String?
+  targetMembers String   @default("All")
+  status        String   @default("Upcoming")
+  imageUrl      String?  @db.Text
+  amount        Decimal? @db.Decimal(10, 2)
+  createdAt     DateTime @default(now())
+
+  registrations Registration[]
+
+  @@index([status])
+  @@index([date])
+}
+
+model Registration {
+  id           Int      @id @default(autoincrement())
+  eventId      Int
+  userId       Int
+  attendance   String   @default("Pending")
+  registeredAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+model Announcement {
+  id             Int      @id @default(autoincrement())
+  title          String
+  type           String   @default("General")
+  message        String   @db.Text
+  targetMembers  String   @default("All")
+  priority       String   @default("Normal")
+  attachmentUrl  String?  @db.Text
+  publishDate    String   @default("")
+  expiryDate     String?
+  status         String   @default("Draft")
+  notifyInApp    Boolean  @default(true)
+  notifyEmail    Boolean  @default(true)
+  notifyWhatsapp Boolean  @default(false)
+  readBy         String?  @default("")
+  createdAt      DateTime @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Batch {
+  id         Int      @id @default(autoincrement())
+  name       String
+  maxMembers Int      @default(10)
+  status     String   @default("Active")
+  createdAt  DateTime @default(now())
+
+  members User[]
+
+  @@index([status])
+}
+
+model Banner {
+  id            Int      @id @default(autoincrement())
+  imageUrl      String   @db.Text
+  membersCount  String?
+  startupsCount String?
+  collabsCount  String?
+  eventsCount   String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([isActive])
+}
+
+model Post {
+  id           Int         @id @default(autoincrement())
+  content      String
+  imageUrl     String?     @db.Text
+  postType     String      @default("General")
+  tags         String?
+  authorId     Int
+  author       User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes        Int         @default(0)
+  comments     Int         @default(0)
+  createdAt    DateTime    @default(now())
+  commentsData Comment[]
+  applicants   Applicant[]
+  likesData    Like[]
+
+  @@index([authorId])
+  @@index([postType])
+  @@index([createdAt])
+}
+
+model Applicant {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  userId    Int
+  status    String   @default("Pending")
+  appliedAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  postId    Int
+  authorId  Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+  @@index([authorId])
+}
+
+model Like {
+  id     Int  @id @default(autoincrement())
+  postId Int
+  userId Int
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([userId])
+}
+
+model Connection {
+  id         Int      @id @default(autoincrement())
+  senderId   Int
+  receiverId Int
+  status     String   @default("Pending")
+  createdAt  DateTime @default(now())
+
+  sender   User @relation("Sender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId, status])
+}
+
+model Chat {
+  id         Int       @id @default(autoincrement())
+  isGroup    Boolean   @default(false)
+  name       String?
+  users      User[]    @relation("ChatUsers")
+  messages   Message[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  lastReadAt DateTime  @default(now())
+
+  @@index([updatedAt])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String?
+  fileUrl   String?
+  fileType  String?
+  chatId    Int
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  senderId  Int
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([chatId, createdAt])
+  @@index([senderId])
+}
+
+model Project {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  title         String
+  description   String?
+  projectLink   String?
+  clientName    String?
+  category      String?
+  tags          String?
+  visibility    String?  @default("Public")
+  imageUrl      String?
+  galleryImages String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([visibility])
+}
+
+model Invitation {
+  id           Int      @id @default(autoincrement())
+  senderId     Int
+  sender       User     @relation("SentInvitations", fields: [senderId], references: [id], onDelete: Cascade)
+  inviteeName  String
+  inviteeEmail String
+  status       String   @default("Pending")
+  inviteLink   String   @unique
+  createdAt    DateTime @default(now())
+
+  @@index([senderId])
+  @@index([inviteeEmail])
+}

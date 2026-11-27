@@ -4,6 +4,7 @@ import {
   User, Mail, Phone, MapPin, Briefcase, Globe, Edit, Save, X, 
   Camera, CheckCircle2, ShieldCheck, ArrowRight, Eye, Plus, Sparkles, ExternalLink
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -464,13 +465,13 @@ const UserProfile = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("blob")) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const fetchProfile = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/user/profile", { headers: { Authorization: `Bearer ${token}` } });
+      const res = await axios.get(`${API_BASE_URL}/api/user/profile`, { headers: { Authorization: `Bearer ${token}` } });
       setProfile(res.data);
       
       setSkills(res.data.skills ? res.data.skills.split(',').map(s => s.trim()).filter(Boolean) : []);
@@ -494,7 +495,7 @@ const UserProfile = () => {
         designation: res.data.business?.designation || "",
       });
 
-      const projRes = await axios.get("http://localhost:5000/api/user/projects", { headers: { Authorization: `Bearer ${token}` } });
+      const projRes = await axios.get(`${API_BASE_URL}/api/user/projects`, { headers: { Authorization: `Bearer ${token}` } });
       setProjects(projRes.data);
 
     } catch (err) {
@@ -557,7 +558,7 @@ const UserProfile = () => {
       if (imageFile) data.append("image", imageFile);
       if (coverFile) data.append("cover", coverFile);
 
-      await axios.put("http://localhost:5000/api/user/profile", data, {
+      await axios.put(`${API_BASE_URL}/api/user/profile`, data, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -578,7 +579,7 @@ const UserProfile = () => {
       Object.keys(newProject).forEach(key => data.append(key, newProject[key]));
       if (projectImage) data.append("image", projectImage);
 
-      await axios.post("http://localhost:5000/api/user/projects", data, {
+      await axios.post(`${API_BASE_URL}/api/user/projects`, data, {
         headers: { Authorization: `Bearer ${token}` }
       });
 

@@ -5,6 +5,7 @@ import {
   Search, MapPin, UserPlus, ChevronLeft, ChevronRight, 
   Briefcase, Clock, Users, Sparkles, CheckCircle2, ArrowUpRight 
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -483,7 +484,7 @@ const UserDiscoverMembers = () => {
     if (trimmed.startsWith("http") || trimmed.startsWith("blob:") || trimmed.startsWith("data:image")) {
       return trimmed;
     }
-    return `http://localhost:5000${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+    return `${API_BASE_URL}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
   };
 
   useEffect(() => {
@@ -491,12 +492,12 @@ const UserDiscoverMembers = () => {
       try {
         const token = localStorage.getItem("token");
         
-        const userRes = await axios.get("http://localhost:5000/api/user/profile", {
+        const userRes = await axios.get(`${API_BASE_URL}/api/user/profile`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setCurrentUser(userRes.data);
 
-        const res = await axios.get("http://localhost:5000/api/user/members", {
+        const res = await axios.get(`${API_BASE_URL}/api/user/members`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         
@@ -515,7 +516,7 @@ const UserDiscoverMembers = () => {
   const handleConnect = async (memberId) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.post(`http://localhost:5000/api/user/connect/${memberId}`, {}, {
+      await axios.post(`${API_BASE_URL}/api/user/connect/${memberId}`, {}, {
         headers: { Authorization: `Bearer ${token}` },
       });
       alert("Connection Request Sent Successfully!");

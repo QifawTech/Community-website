@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, Search, Plus, Edit, Trash2, X, Eye, LayoutList, ChevronLeft, ChevronRight } from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
 const BusinessCategories = () => {
   const [categories, setCategories] = useState([]);
@@ -21,7 +22,7 @@ const BusinessCategories = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/admin/categories');
+      const response = await fetch(`${API_BASE_URL}/api/admin/categories`);
       const data = await response.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -46,7 +47,7 @@ const BusinessCategories = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const url = 'http://localhost:5000/api/admin/categories';
+    const url = `${API_BASE_URL}/api/admin/categories`;
     const method = modalMode === 'add' ? 'POST' : 'PUT';
     const payload = modalMode === 'add' ? formData : { ...formData, id: selectedCategory.id };
 
@@ -68,7 +69,7 @@ const BusinessCategories = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this category?")) {
       try {
-        await fetch(`http://localhost:5000/api/admin/categories/${id}`, { method: 'DELETE' });
+        await fetch(`${API_BASE_URL}/api/admin/categories/${id}`, { method: 'DELETE' });
         setMessage('Category Deleted!');
         fetchCategories();
         setTimeout(() => setMessage(''), 3000);

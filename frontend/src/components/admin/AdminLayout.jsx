@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AdminSidebar from './AdminSidebar';
+import { API_BASE_URL } from '../../config/api';
 
 const AdminLayout = ({ children }) => {
   const [isMinimized, setIsMinimized] = useState(false);
@@ -7,9 +8,15 @@ const AdminLayout = ({ children }) => {
   const [adminData, setAdminData] = useState(null); 
 
   useEffect(() => {
+    const token = localStorage.getItem('token');
+    const role = String(localStorage.getItem('role') || '').trim().toLowerCase();
+    if (!token || role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
     const fetchAdmin = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/admin/profile');
+        const res = await fetch(`${API_BASE_URL}/api/admin/profile`);
         const data = await res.json();
         setAdminData(data);
       } catch (error) { console.error(error); }

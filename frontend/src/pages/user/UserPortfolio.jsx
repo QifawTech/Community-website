@@ -6,6 +6,7 @@ import {
   Package, Settings, Folder, Star, Image as ImageIcon, ArrowRight, Globe, Sparkles,
   ChevronLeft, ChevronRight, ZoomIn, Calendar, ExternalLink
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -829,7 +830,7 @@ const UserPortfolio = () => {
   const fetchProjects = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/user/projects", { headers: { Authorization: `Bearer ${token}` } });
+      const res = await axios.get(`${API_BASE_URL}/api/user/projects`, { headers: { Authorization: `Bearer ${token}` } });
       setItems(res.data);
     } catch (error) {
       console.error("Error fetching projects:", error);
@@ -923,9 +924,9 @@ const UserPortfolio = () => {
       const config = { headers: { Authorization: `Bearer ${token}` } };
 
       if (editId) {
-        await axios.put(`http://localhost:5000/api/user/projects/${editId}`, data, config);
+        await axios.put(`${API_BASE_URL}/api/user/projects/${editId}`, data, config);
       } else {
-        await axios.post("http://localhost:5000/api/user/projects", data, config);
+        await axios.post(`${API_BASE_URL}/api/user/projects`, data, config);
       }
       
       setIsFormModalOpen(false);
@@ -943,7 +944,7 @@ const UserPortfolio = () => {
     if (!window.confirm("Delete this item?")) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/user/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.delete(`${API_BASE_URL}/api/user/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } });
       fetchProjects(); 
     } catch (error) { alert("Failed to delete."); }
   };
@@ -951,7 +952,7 @@ const UserPortfolio = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("blob")) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const parseTags = (rawTags) => {

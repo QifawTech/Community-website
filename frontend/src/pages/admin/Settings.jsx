@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User, Lock, Camera, CheckCircle, AlertCircle, Eye, EyeOff, Settings as SettingsIcon, Image as ImageIcon, Edit } from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState('profile');
@@ -24,13 +25,13 @@ const Settings = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return 'https://via.placeholder.com/150';
     if (url.startsWith('http') || url.startsWith('blob')) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/admin/profile');
+        const res = await fetch(`${API_BASE_URL}/api/admin/profile`);
         const data = await res.json();
         if (data) setProfileData({ email: data.email, profileImage: data.profileImage });
       } catch (error) { console.error(error); }
@@ -38,7 +39,7 @@ const Settings = () => {
 
     const fetchBanner = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/admin/banner');
+        const res = await fetch(`${API_BASE_URL}/api/admin/banner`);
         const data = await res.json();
         if (data) setCurrentBanner(data);
       } catch (error) { console.error(error); }
@@ -89,7 +90,7 @@ const Settings = () => {
       formData.append('email', profileData.email);
       if (profileFile) formData.append('profileImage', profileFile);
 
-      const res = await fetch('http://localhost:5000/api/admin/profile', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/profile`, {
         method: 'PUT',
         body: formData 
       });
@@ -108,7 +109,7 @@ const Settings = () => {
       return;
     }
     try {
-      const res = await fetch('http://localhost:5000/api/admin/change-password', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/change-password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword })
@@ -141,7 +142,7 @@ const Settings = () => {
         formData.append('imageUrl', bannerData.imageUrl); 
       }
 
-      const res = await fetch('http://localhost:5000/api/admin/banner', {
+      const res = await fetch(`${API_BASE_URL}/api/admin/banner`, {
         method: 'POST',
         body: formData 
       });
@@ -151,7 +152,7 @@ const Settings = () => {
         setBannerFile(null);
         setBannerData({ imageUrl: '', membersCount: '', startupsCount: '', collabsCount: '', eventsCount: '' });
         
-        const newRes = await fetch('http://localhost:5000/api/admin/banner');
+        const newRes = await fetch(`${API_BASE_URL}/api/admin/banner`);
         const newData = await newRes.json();
         setCurrentBanner(newData);
 

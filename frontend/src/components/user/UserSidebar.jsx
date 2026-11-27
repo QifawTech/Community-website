@@ -16,6 +16,7 @@ import {
   Mail 
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from '../../config/api';
 
 const sidebarStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -247,13 +248,13 @@ const UserSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
     if (trimmed.startsWith("http") || trimmed.startsWith("blob:") || trimmed.startsWith("data:image")) {
       return trimmed;
     }
-    return `http://localhost:5000${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+    return `${API_BASE_URL}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
   };
 
   useEffect(() => {
     const fetchBrandLogo = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/admin/brand-logo");
+        const res = await fetch(`${API_BASE_URL}/api/admin/brand-logo`);
         if (!res.ok) return;
         const data = await res.json();
         if (data?.profileImage) {

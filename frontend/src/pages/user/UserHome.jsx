@@ -5,7 +5,8 @@ import {
   Users, Rocket, Handshake, Calendar, Briefcase, X, MapPin, Clock, Video, 
   MessageSquare, Megaphone, UserPlus, FileText, ChevronRight, Loader2, CheckCircle2, Sparkles, ArrowUpRight 
 } from "lucide-react"; 
-import { QRCodeSVG } from "qrcode.react"; 
+import { QRCodeSVG } from "qrcode.react";
+import { API_BASE_URL } from '../../config/api'; 
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -640,7 +641,7 @@ const UserHome = () => {
       return trimmed;
     }
     const cleanUrl = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
-    return `http://localhost:5000/${cleanUrl}`;
+    return `${API_BASE_URL}/${cleanUrl}`;
   };
 
   const getMeetingImage = (meeting) => {
@@ -654,20 +655,20 @@ const UserHome = () => {
       try {
         const token = localStorage.getItem("token");
         
-        const userRes = await axios.get("http://localhost:5000/api/user/profile", { headers: { Authorization: `Bearer ${token}` } });
+        const userRes = await axios.get(`${API_BASE_URL}/api/user/profile`, { headers: { Authorization: `Bearer ${token}` } });
         setUserData(userRes.data);
 
-        const bannerRes = await axios.get("http://localhost:5000/api/user/banner", { headers: { Authorization: `Bearer ${token}` } });
+        const bannerRes = await axios.get(`${API_BASE_URL}/api/user/banner`, { headers: { Authorization: `Bearer ${token}` } });
         if (bannerRes.data && bannerRes.data.imageUrl) {
           setBannerUrl(getSafeImageUrl(bannerRes.data.imageUrl));
         }
 
-        const overviewRes = await axios.get("http://localhost:5000/api/user/home-overview", { headers: { Authorization: `Bearer ${token}` } });
+        const overviewRes = await axios.get(`${API_BASE_URL}/api/user/home-overview`, { headers: { Authorization: `Bearer ${token}` } });
         let overview = overviewRes.data;
 
         if (overview?.upcomingMeetings?.length > 0 && !getMeetingImage(overview.upcomingMeetings[0])) {
           try {
-            const meetingsRes = await axios.get("http://localhost:5000/api/user/meetings", { headers: { Authorization: `Bearer ${token}` } });
+            const meetingsRes = await axios.get(`${API_BASE_URL}/api/user/meetings`, { headers: { Authorization: `Bearer ${token}` } });
             const allMeetings = Array.isArray(meetingsRes.data) ? meetingsRes.data : (meetingsRes.data?.meetings || []);
             overview = {
               ...overview,

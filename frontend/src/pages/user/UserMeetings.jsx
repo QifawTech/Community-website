@@ -4,7 +4,8 @@ import {
   Calendar, Clock, Video, Users, ChevronRight, Check, X, 
   Zap, TrendingUp, IndianRupee, MapPin, ChevronLeft, BadgeCheck, Sparkles 
 } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react"; 
+import { QRCodeSVG } from "qrcode.react";
+import { API_BASE_URL } from '../../config/api'; 
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -609,11 +610,11 @@ const UserMeetings = () => {
         const token = localStorage.getItem("token");
         const headers = { Authorization: `Bearer ${token}` };
 
-        const eventsRes = await axios.get("http://localhost:5000/api/user/meetings", { headers });
+        const eventsRes = await axios.get(`${API_BASE_URL}/api/user/meetings`, { headers });
         setEvents(eventsRes.data);
 
         try {
-          const regRes = await axios.get("http://localhost:5000/api/user/my-registrations", { headers });
+          const regRes = await axios.get(`${API_BASE_URL}/api/user/my-registrations`, { headers });
           setRegistrations(regRes.data); 
         } catch (regErr) {
           console.log("No registrations found", regErr);
@@ -633,7 +634,7 @@ const UserMeetings = () => {
     try {
       const token = localStorage.getItem("token");
       
-      await axios.post("http://localhost:5000/api/user/register-event", { eventId }, {
+      await axios.post(`${API_BASE_URL}/api/user/register-event`, { eventId }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -761,9 +762,9 @@ const UserMeetings = () => {
               if (event.imageUrl) {
                 if (event.imageUrl.startsWith('data:image')) eventImage = event.imageUrl; 
                 else if (event.imageUrl.startsWith('http')) eventImage = event.imageUrl;
-                else eventImage = `http://localhost:5000${event.imageUrl}`;
+                else eventImage = `${API_BASE_URL}${event.imageUrl}`;
               } else if (event.image) {
-                 eventImage = event.image.startsWith('http') || event.image.startsWith('data:image') ? event.image : `http://localhost:5000${event.image}`;
+                 eventImage = event.image.startsWith('http') || event.image.startsWith('data:image') ? event.image : `${API_BASE_URL}${event.image}`;
               }
 
               return (

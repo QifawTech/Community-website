@@ -7,8 +7,9 @@ import {
   Search, Bell, MessageSquare, ChevronDown, Menu, 
   FileText, Sun, Moon 
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
-const socket = io("http://localhost:5000");
+const socket = io(API_BASE_URL);
 
 const stripHtml = (html) => {
   if (!html) return "";
@@ -170,7 +171,7 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
   const getImageUrl = () => {
     if (!userData?.profileImage) return null;
     if (userData.profileImage.startsWith("http")) return userData.profileImage;
-    return `http://localhost:5000${userData.profileImage.startsWith('/') ? '' : '/'}${userData.profileImage}`;
+    return `${API_BASE_URL}${userData.profileImage.startsWith('/') ? '' : '/'}${userData.profileImage}`;
   };
 
   const imageUrl = getImageUrl();
@@ -186,7 +187,7 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
   const fetchCounts = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get(`http://localhost:5000/api/user/unread-counts?since=${lastSeen}`, {
+      const res = await axios.get(`${API_BASE_URL}/api/user/unread-counts?since=${lastSeen}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setCounts(res.data);
@@ -215,7 +216,7 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
     const delayDebounceFn = setTimeout(async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get(`http://localhost:5000/api/user/search?q=${searchQuery}`, {
+        const res = await axios.get(`${API_BASE_URL}/api/user/search?q=${searchQuery}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setSearchResults(res.data);

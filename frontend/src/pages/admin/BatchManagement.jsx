@@ -3,6 +3,7 @@ import {
   Layers, Users, CheckCircle, Clock, Plus, Search, Eye, 
   X, ChevronLeft, ChevronRight, Briefcase 
 } from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
 const BatchManagement = () => {
   const [batches, setBatches] = useState([]);
@@ -21,13 +22,13 @@ const BatchManagement = () => {
 
   const fetchData = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/admin/batches');
+      const res = await fetch(`${API_BASE_URL}/api/admin/batches`);
       const data = await res.json();
       setBatches(data.batches || []);
       setStats(data.stats || {});
       if (data.batches && data.batches.length > 0) setSelectedBatch(data.batches[0]);
 
-      const resUnassigned = await fetch('http://localhost:5000/api/admin/batches/unassigned');
+      const resUnassigned = await fetch(`${API_BASE_URL}/api/admin/batches/unassigned`);
       const dataUnassigned = await resUnassigned.json();
       setUnassignedMembers(Array.isArray(dataUnassigned) ? dataUnassigned : []);
     } catch (error) { console.error(error); }
@@ -38,7 +39,7 @@ const BatchManagement = () => {
   const handleCreateBatch = async (e) => {
     e.preventDefault();
     try {
-      await fetch('http://localhost:5000/api/admin/batches', {
+      await fetch(`${API_BASE_URL}/api/admin/batches`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: batchName, maxMembers })

@@ -5,6 +5,7 @@ import {
   User, MapPin, Briefcase, CheckCircle2, ArrowLeft, Users, Link as LinkIcon, 
   Grid, LayoutGrid, Calendar, Heart, Share2, Globe, Lock 
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const UserPublicProfile = () => {
   const { id } = useParams();
@@ -20,14 +21,14 @@ const UserPublicProfile = () => {
       try {
         const token = localStorage.getItem("token");
         
-        const res = await axios.get(`http://localhost:5000/api/user/profile/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+        const res = await axios.get(`${API_BASE_URL}/api/user/profile/${id}`, { headers: { Authorization: `Bearer ${token}` } });
         setUserData(res.data);
 
         if (!res.data.isPrivateProfile) {
-          const projRes = await axios.get(`http://localhost:5000/api/user/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+          const projRes = await axios.get(`${API_BASE_URL}/api/user/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } });
           setProjects(projRes.data);
 
-          const connRes = await axios.get(`http://localhost:5000/api/user/connections/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+          const connRes = await axios.get(`${API_BASE_URL}/api/user/connections/${id}`, { headers: { Authorization: `Bearer ${token}` } });
           setConnections(connRes.data);
         }
 
@@ -65,12 +66,12 @@ const UserPublicProfile = () => {
           </button>
 
           <div style={{ background: "#fff", borderRadius: "16px", overflow: "hidden", boxShadow: "0 4px 20px rgba(0,0,0,0.05)", border: "1px solid #e2e8f0", textAlign: "center" }}>
-            <div style={{ height: "180px", background: user.coverImage ? `url(http://localhost:5000${user.coverImage}) center/cover` : "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)" }}></div>
+            <div style={{ height: "180px", background: user.coverImage ? `url(${API_BASE_URL}${user.coverImage}) center/cover` : "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)" }}></div>
             <div style={{ padding: "0 25px 40px 25px", position: "relative" }}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                 <div style={{ width: "120px", height: "120px", borderRadius: "50%", background: "#fff", padding: "4px", marginTop: "-60px", zIndex: 10 }}>
                   <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#ede9fe", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "40px", fontWeight: "bold", color: "#7c3aed", overflow: "hidden" }}>
-                    {user.profileImage ? <img src={`http://localhost:5000${user.profileImage}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="Profile" /> : business.fullName?.charAt(0)}
+                    {user.profileImage ? <img src={`${API_BASE_URL}${user.profileImage}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} alt="Profile" /> : business.fullName?.charAt(0)}
                   </div>
                 </div>
                 
@@ -118,7 +119,7 @@ const UserPublicProfile = () => {
           <div style={{ 
             height: "180px", 
             background: user.coverImage 
-              ? `url(http://localhost:5000${user.coverImage}) center/cover no-repeat` 
+              ? `url(${API_BASE_URL}${user.coverImage}) center/cover no-repeat` 
               : "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)", 
             position: "relative" 
           }}>
@@ -130,7 +131,7 @@ const UserPublicProfile = () => {
                 <div style={{ width: "120px", height: "120px", borderRadius: "50%", background: "#fff", padding: "4px" }}>
                   <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#ede9fe", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "40px", fontWeight: "bold", color: "#7c3aed", overflow: "hidden" }}>
                     {user.profileImage ? (
-                      <img src={user.profileImage.startsWith('http') ? user.profileImage : `http://localhost:5000${user.profileImage}`} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img src={user.profileImage.startsWith('http') ? user.profileImage : `${API_BASE_URL}${user.profileImage}`} alt="Profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     ) : business.fullName?.charAt(0)}
                   </div>
                 </div>
@@ -220,7 +221,7 @@ const UserPublicProfile = () => {
                     {projects.map((project) => (
                       <div key={project.id} style={{ border: "1px solid #e2e8f0", borderRadius: "10px", overflow: "hidden", background: "#f8fafc" }}>
                         {project.imageUrl && (
-                          <img src={project.imageUrl.startsWith('http') ? project.imageUrl : `http://localhost:5000${project.imageUrl}`} alt={project.title} style={{ width: "100%", height: "120px", objectFit: "cover" }} />
+                          <img src={project.imageUrl.startsWith('http') ? project.imageUrl : `${API_BASE_URL}${project.imageUrl}`} alt={project.title} style={{ width: "100%", height: "120px", objectFit: "cover" }} />
                         )}
                         <div style={{ padding: "12px" }}>
                           <h4 style={{ margin: "0 0 5px 0", fontSize: "14px", fontWeight: "600" }}>{project.title}</h4>
@@ -243,7 +244,7 @@ const UserPublicProfile = () => {
                   {connections.length > 0 ? connections.map((conn) => (
                     <div key={conn.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px", border: "1px solid #e2e8f0", borderRadius: "8px" }}>
                       <div style={{ width: "40px", height: "40px", borderRadius: "50%", background: "#ede9fe", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", fontWeight: "bold", color: "#7c3aed" }}>
-                        {conn.user.profileImage ? <img src={conn.user.profileImage.startsWith('http') ? conn.user.profileImage : `http://localhost:5000${conn.user.profileImage}`} style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : conn.user.business?.fullName?.charAt(0)}
+                        {conn.user.profileImage ? <img src={conn.user.profileImage.startsWith('http') ? conn.user.profileImage : `${API_BASE_URL}${conn.user.profileImage}`} style={{ width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} /> : conn.user.business?.fullName?.charAt(0)}
                       </div>
                       <div>
                         <p style={{ margin: 0, fontSize: "14px", fontWeight: "600" }}>{conn.user.business?.fullName || conn.user.username}</p>

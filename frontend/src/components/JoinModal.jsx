@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import logoImage from '../assets/Logo.png';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 const JoinModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -63,7 +64,7 @@ const JoinModal = ({ isOpen, onClose }) => {
     }
 
     if (refParam) {
-      fetch(`http://localhost:5000/api/auth/referrer/${encodeURIComponent(refParam)}`)
+      fetch(`${API_BASE_URL}/api/auth/referrer/${encodeURIComponent(refParam)}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           if (data?.name) {
@@ -77,7 +78,7 @@ const JoinModal = ({ isOpen, onClose }) => {
   // Modal open aagumbodhu categories-ah fetch pandrom
   useEffect(() => {
     if (isOpen) {
-      fetch('http://localhost:5000/api/auth/categories')
+      fetch(`${API_BASE_URL}/api/auth/categories`)
         .then((res) => res.json())
         .then((data) => setCategories(data))
         .catch((err) => console.error('Error fetching categories:', err));
@@ -117,8 +118,8 @@ const JoinModal = ({ isOpen, onClose }) => {
     setErrorMsg('');
 
     const url = isLogin
-      ? 'http://localhost:5000/api/auth/login'
-      : 'http://localhost:5000/api/auth/register';
+      ? `${API_BASE_URL}/api/auth/login`
+      : `${API_BASE_URL}/api/auth/register`;
 
     const payload = isLogin
       ? { email: formData.email.trim(), password: formData.password }

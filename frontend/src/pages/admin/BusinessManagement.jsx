@@ -4,6 +4,7 @@ import {
   MoreVertical, Eye, Edit, Play, Pause, X, ChevronLeft, ChevronRight,
   Mail, Phone, MapPin, Globe, Calendar, User
 } from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
 const BusinessManagement = () => {
   const [businesses, setBusinesses] = useState([]);
@@ -28,7 +29,7 @@ const BusinessManagement = () => {
 
   const fetchBusinesses = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/admin/memberships');
+      const response = await fetch(`${API_BASE_URL}/api/admin/memberships`);
       const data = await response.json();
       const approvedBusinesses = data.filter(user => user.status === 'approved' || user.status === 'suspended'); 
       setBusinesses(approvedBusinesses);
@@ -93,7 +94,7 @@ const BusinessManagement = () => {
 
   const handleUpdateStatus = async (userId, newStatus) => {
     try {
-      await fetch('http://localhost:5000/api/admin/update-status', {
+      await fetch(`${API_BASE_URL}/api/admin/update-status`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, status: newStatus })
@@ -110,7 +111,7 @@ const BusinessManagement = () => {
   const handleEditSubmit = async (e) => {
     e.preventDefault();
     try {
-      await fetch('http://localhost:5000/api/admin/update-business', {
+      await fetch(`${API_BASE_URL}/api/admin/update-business`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editFormData)

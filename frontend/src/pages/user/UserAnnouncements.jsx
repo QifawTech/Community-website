@@ -5,8 +5,9 @@ import {
   Megaphone, Bell, CheckCircle2, Clock, Loader2, Pin, X, 
   Eye, ChevronLeft, ChevronRight, Inbox, FileText, Download, Sparkles
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
-const socket = io("http://localhost:5000");
+const socket = io(API_BASE_URL);
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -480,13 +481,13 @@ const UserAnnouncements = () => {
       return cleanUrl;
     }
     if (cleanUrl.startsWith("/")) cleanUrl = cleanUrl.slice(1);
-    return `http://localhost:5000/${cleanUrl}`;
+    return `${API_BASE_URL}/${cleanUrl}`;
   };
 
   const fetchAnnouncements = async () => {
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/user/announcements", {
+      const res = await axios.get(`${API_BASE_URL}/api/user/announcements`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAnnouncements(res.data);
@@ -514,7 +515,7 @@ const UserAnnouncements = () => {
     if (!ann.isRead) {
       try {
         const token = localStorage.getItem("token");
-        await axios.put(`http://localhost:5000/api/user/announcements/${ann.id}/read`, {}, {
+        await axios.put(`${API_BASE_URL}/api/user/announcements/${ann.id}/read`, {}, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setAnnouncements(prev => prev.map(a => a.id === ann.id ? { ...a, isRead: true } : a));

@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import axios from 'axios'; // 🌟 Axios import panniyachu
+import axios from 'axios';
+import { API_BASE_URL } from '../../config/api'; // 🌟 Axios import panniyachu
 
 const Announcements = () => {
   const [announcements, setAnnouncements] = useState([]);
@@ -41,11 +42,11 @@ const Announcements = () => {
 
   const fetchData = async () => {
     try {
-      const resAnn = await fetch('http://localhost:5000/api/admin/announcements');
+      const resAnn = await fetch(`${API_BASE_URL}/api/admin/announcements`);
       const dataAnn = await resAnn.json();
       setAnnouncements(Array.isArray(dataAnn) ? dataAnn : []);
 
-      const resMem = await fetch('http://localhost:5000/api/admin/members');
+      const resMem = await fetch(`${API_BASE_URL}/api/admin/members`);
       const dataMem = await resMem.json();
       setMembers(Array.isArray(dataMem) ? dataMem : []);
     } catch (error) { 
@@ -143,8 +144,8 @@ const Announcements = () => {
     }
     
     const url = formMode === 'create' 
-      ? 'http://localhost:5000/api/admin/announcements'
-      : `http://localhost:5000/api/admin/announcements/${formData.id}`; // Put route unga backend la check pannikonga
+      ? `${API_BASE_URL}/api/admin/announcements`
+      : `${API_BASE_URL}/api/admin/announcements/${formData.id}`; // Put route unga backend la check pannikonga
       
     const method = formMode === 'create' ? 'POST' : 'PUT';
 
@@ -172,7 +173,7 @@ const Announcements = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this announcement?")) {
-      await fetch(`http://localhost:5000/api/admin/announcements/${id}`, { method: 'DELETE' });
+      await fetch(`${API_BASE_URL}/api/admin/announcements/${id}`, { method: 'DELETE' });
       setMessage('Announcement Deleted!'); fetchData(); setTimeout(() => setMessage(''), 3000);
     }
   };

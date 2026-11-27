@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -958,16 +959,16 @@ const UserCommunity = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("blob:") || url.startsWith("data:image")) return url;
-    return `http://localhost:5000${url.startsWith("/") ? "" : "/"}${url}`;
+    return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
   };
 
   const fetchData = async () => {
     try {
       const token = localStorage.getItem("token");
-      const userRes = await axios.get("http://localhost:5000/api/user/profile", { headers: { Authorization: `Bearer ${token}` } });
+      const userRes = await axios.get(`${API_BASE_URL}/api/user/profile`, { headers: { Authorization: `Bearer ${token}` } });
       setUserData(userRes.data);
 
-      const postsRes = await axios.get("http://localhost:5000/api/user/posts", { headers: { Authorization: `Bearer ${token}` } });
+      const postsRes = await axios.get(`${API_BASE_URL}/api/user/posts`, { headers: { Authorization: `Bearer ${token}` } });
       setPosts(postsRes.data);
     } catch (err) {
       console.error(err);
@@ -1017,7 +1018,7 @@ const UserCommunity = () => {
         formData.append("content", newPostText);
         if (postImage) formData.append("image", postImage);
 
-        await axios.put(`http://localhost:5000/api/user/posts/${editingPost.id}`, formData, {
+        await axios.put(`${API_BASE_URL}/api/user/posts/${editingPost.id}`, formData, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setEditingPost(null);
@@ -1028,7 +1029,7 @@ const UserCommunity = () => {
         formData.append("tags", postType);
         if (postImage) formData.append("image", postImage);
 
-        await axios.post("http://localhost:5000/api/user/posts", formData, {
+        await axios.post(`${API_BASE_URL}/api/user/posts`, formData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       }
@@ -1049,7 +1050,7 @@ const UserCommunity = () => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/user/posts/${postId}`, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.delete(`${API_BASE_URL}/api/user/posts/${postId}`, { headers: { Authorization: `Bearer ${token}` } });
       fetchData();
     } catch (err) { console.error(err); }
   };
@@ -1067,7 +1068,7 @@ const UserCommunity = () => {
   const handleLike = async (postId) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`http://localhost:5000/api/user/posts/${postId}/like`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`${API_BASE_URL}/api/user/posts/${postId}/like`, {}, { headers: { Authorization: `Bearer ${token}` } });
       fetchData();
     } catch (err) { console.error(err); }
   };
@@ -1075,7 +1076,7 @@ const UserCommunity = () => {
   const handleApply = async (postId) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.post(`http://localhost:5000/api/user/posts/${postId}/apply`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post(`${API_BASE_URL}/api/user/posts/${postId}/apply`, {}, { headers: { Authorization: `Bearer ${token}` } });
       alert("Applied successfully!");
       fetchData();
     } catch (err) {
@@ -1088,7 +1089,7 @@ const UserCommunity = () => {
     setIsApplicantModalOpen(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get(`http://localhost:5000/api/user/posts/${post.id}/applicants`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await axios.get(`${API_BASE_URL}/api/user/posts/${post.id}/applicants`, { headers: { Authorization: `Bearer ${token}` } });
       setApplicants(res.data);
     } catch (err) { console.error(err); }
   };
@@ -1098,7 +1099,7 @@ const UserCommunity = () => {
     setIsCommentModalOpen(true);
     try {
       const token = localStorage.getItem("token");
-      const res = await axios.get(`http://localhost:5000/api/user/posts/${post.id}/comments`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await axios.get(`${API_BASE_URL}/api/user/posts/${post.id}/comments`, { headers: { Authorization: `Bearer ${token}` } });
       setComments(res.data);
     } catch (err) { console.error(err); }
   };
@@ -1107,7 +1108,7 @@ const UserCommunity = () => {
     if (!newCommentText.trim()) return;
     try {
       const token = localStorage.getItem("token");
-      await axios.post(`http://localhost:5000/api/user/posts/${selectedPost.id}/comments`, { content: newCommentText }, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.post(`${API_BASE_URL}/api/user/posts/${selectedPost.id}/comments`, { content: newCommentText }, { headers: { Authorization: `Bearer ${token}` } });
       setNewCommentText("");
       openCommentModal(selectedPost);
       fetchData();

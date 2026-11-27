@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Bell, CheckCircle, MessageSquare, UserPlus, Sparkles } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -284,7 +285,7 @@ const UserNotifications = () => {
         const token = localStorage.getItem("token");
         console.log("Fetching notifications with token:", token);
 
-        const res = await axios.get("http://localhost:5000/api/user/notifications", {
+        const res = await axios.get(`${API_BASE_URL}/api/user/notifications`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         
@@ -302,7 +303,7 @@ const UserNotifications = () => {
   const handleMarkAsRead = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`http://localhost:5000/api/user/notifications/${id}/read`, {}, {
+      await axios.put(`${API_BASE_URL}/api/user/notifications/${id}/read`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setNotifications((prev) =>
@@ -316,7 +317,7 @@ const UserNotifications = () => {
   const handleMarkAllAsRead = async () => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put("http://localhost:5000/api/user/notifications/read-all", {}, {
+      await axios.put(`${API_BASE_URL}/api/user/notifications/read-all`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));

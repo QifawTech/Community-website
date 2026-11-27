@@ -3,6 +3,7 @@ import axios from "axios";
 import { 
   UserPlus, Copy, CheckCircle, Users, Loader2, Sparkles, Share2, Clock, Building2, Mail
 } from "lucide-react";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -314,8 +315,8 @@ const UserInvitations = () => {
       const headers = { Authorization: `Bearer ${token}` };
 
       const [refRes, profileRes] = await Promise.all([
-        axios.get("http://localhost:5000/api/user/referrals", { headers }),
-        axios.get("http://localhost:5000/api/user/profile", { headers }).catch(() => null)
+        axios.get(`${API_BASE_URL}/api/user/referrals`, { headers }),
+        axios.get(`${API_BASE_URL}/api/user/profile`, { headers }).catch(() => null)
       ]);
 
       setReferrals(Array.isArray(refRes.data) ? refRes.data : []);

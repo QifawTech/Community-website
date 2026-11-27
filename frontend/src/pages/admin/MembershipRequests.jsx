@@ -4,6 +4,7 @@ import {
   MapPin, Briefcase, User, ChevronLeft, ChevronRight, Download, Send, Globe, UserCheck
 } from 'lucide-react';
 import jsPDF from 'jspdf';
+import { API_BASE_URL } from '../../config/api';
 
 const MembershipRequests = () => {
   const [users, setUsers] = useState([]);
@@ -23,7 +24,7 @@ const MembershipRequests = () => {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/admin/memberships');
+      const response = await fetch(`${API_BASE_URL}/api/admin/memberships`);
       const data = await response.json();
       setUsers(data);
     } catch (error) {
@@ -51,7 +52,7 @@ const MembershipRequests = () => {
     try {
       const endpoint = status === 'approved' ? 'approve' : 'reject';
       
-      const response = await fetch(`http://localhost:5000/api/admin/${endpoint}`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/${endpoint}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId })

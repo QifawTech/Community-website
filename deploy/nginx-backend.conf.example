@@ -1,0 +1,35 @@
+# Nginx Reverse Proxy Configuration for EC2 Backend (Ubuntu / Amazon Linux)
+# Place in /etc/nginx/sites-available/genfounders-api (Ubuntu) or /etc/nginx/conf.d/genfounders-api.conf
+# After setting up DNS A record: api.genfounders.in -> EC2 Public/Elastic IP
+# Run: sudo certbot --nginx -d api.genfounders.in
+
+server {
+    listen 80;
+    server_name api.genfounders.in;
+
+    # Allow larger image/file uploads (matches Express 10MB + Multer 5MB)
+    client_max_body_size 15M;
+
+    # API & General Backend Routes
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Socket.io WebSocket Support
+    location /socket.io/ {
+        proxy_pass http://127.0.0.1:5000/socket.io/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400;
+    }
+}

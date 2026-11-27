@@ -5,6 +5,7 @@ import {
   MessageSquare, X, Loader2, ArrowRight, Sparkles, CheckCircle2, Briefcase
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from '../../config/api';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -629,7 +630,7 @@ const UserConnections = () => {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/user/network-data", { 
+      const res = await axios.get(`${API_BASE_URL}/api/user/network-data`, { 
         headers: { Authorization: `Bearer ${token}` } 
       });
       setData(res.data);
@@ -645,7 +646,7 @@ const UserConnections = () => {
   const handleAccept = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`http://localhost:5000/api/user/connection-requests/${id}/accept`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`${API_BASE_URL}/api/user/connection-requests/${id}/accept`, {}, { headers: { Authorization: `Bearer ${token}` } });
       fetchNetworkData();
     } catch (error) { alert("Failed to accept"); }
   };
@@ -653,7 +654,7 @@ const UserConnections = () => {
   const handleReject = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.put(`http://localhost:5000/api/user/connection-requests/${id}/reject`, {}, { headers: { Authorization: `Bearer ${token}` } });
+      await axios.put(`${API_BASE_URL}/api/user/connection-requests/${id}/reject`, {}, { headers: { Authorization: `Bearer ${token}` } });
       fetchNetworkData();
     } catch (error) { alert("Failed to reject"); }
   };
@@ -669,7 +670,7 @@ const UserConnections = () => {
     setSending(true);
     try {
       const token = localStorage.getItem("token");
-      await axios.post(`http://localhost:5000/api/user/connect/${selectedUser.id}`, { message }, { 
+      await axios.post(`${API_BASE_URL}/api/user/connect/${selectedUser.id}`, { message }, { 
         headers: { Authorization: `Bearer ${token}` } 
       });
       setIsModalOpen(false);
@@ -688,7 +689,7 @@ const UserConnections = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("data:image")) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const filteredConnections = data.connections.filter(c => {

@@ -7,8 +7,9 @@ import {
   Image as ImageIcon, Loader2, MessageSquare, Trash2
 } from "lucide-react";
 import { formatChatTime, getDateLabel, formatChatListTime } from "../../utils/timeUtils";
+import { API_BASE_URL } from '../../config/api';
 
-const socket = io("http://localhost:5000");
+const socket = io(API_BASE_URL);
 
 const getStoredUser = () => {
   try {
@@ -525,7 +526,7 @@ const UserMessages = () => {
     if (initialUser) setUser(initialUser);
 
     if (token) {
-      axios.get(`http://localhost:5000/api/user/profile`, {
+      axios.get(`${API_BASE_URL}/api/user/profile`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(res => {
         const profileData = res.data?.user || res.data;
@@ -535,7 +536,7 @@ const UserMessages = () => {
         }
       }).catch(() => {});
 
-      axios.get(`http://localhost:5000/api/user/batch-members`, {
+      axios.get(`${API_BASE_URL}/api/user/batch-members`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(res => {
         const members = Array.isArray(res.data) ? res.data : [];
@@ -559,7 +560,7 @@ const UserMessages = () => {
     const token = localStorage.getItem("token");
     if (user?.id && token) {
       socket.emit("addUser", user.id);
-      axios.get(`http://localhost:5000/api/chat/${user.id}`, {
+      axios.get(`${API_BASE_URL}/api/chat/${user.id}`, {
         headers: { Authorization: `Bearer ${token}` }
       }).then(res => {
         const fetchedChats = Array.isArray(res.data) ? res.data : [];
@@ -605,7 +606,7 @@ const UserMessages = () => {
     } else {
       const startNew = async () => {
         try {
-          const res = await axios.post("http://localhost:5000/api/chat/create", { receiverId: targetId }, {
+          const res = await axios.post(`${API_BASE_URL}/api/chat/create`, { receiverId: targetId }, {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
           });
           
@@ -634,7 +635,7 @@ const UserMessages = () => {
   useEffect(() => {
     if (isNewChatModalOpen) {
       setLoadingMembers(true);
-      axios.get(`http://localhost:5000/api/user/batch-members`, {
+      axios.get(`${API_BASE_URL}/api/user/batch-members`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
       }).then(res => setBatchMembers(Array.isArray(res.data) ? res.data : []))
         .catch(err => console.log(err))
@@ -678,7 +679,7 @@ const UserMessages = () => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http")) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const moveChatToTop = (chatObj, latestMsg) => {
@@ -738,7 +739,7 @@ const UserMessages = () => {
 
   useEffect(() => {
     if (currentChat) {
-      axios.get(`http://localhost:5000/api/chat/messages/${currentChat.id}`, {
+      axios.get(`${API_BASE_URL}/api/chat/messages/${currentChat.id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
       }).then(res => setMessages(Array.isArray(res.data) ? res.data : []));
     }
@@ -753,7 +754,7 @@ const UserMessages = () => {
     setChats(prev => prev.map(c => 
       String(c.id) === String(chat.id) ? { ...c, unreadCount: 0 } : c
     ));
-    axios.put(`http://localhost:5000/api/chat/${chat.id}/read`, {}, {
+    axios.put(`${API_BASE_URL}/api/chat/${chat.id}/read`, {}, {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     }).catch(err => console.log(err));
   };
@@ -764,7 +765,7 @@ const UserMessages = () => {
     
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/chat/${chatId}`, {
+      await axios.delete(`${API_BASE_URL}/api/chat/${chatId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -780,7 +781,7 @@ const UserMessages = () => {
 
   const handleStartNewChat = async (receiverId) => {
     try {
-      const res = await axios.post("http://localhost:5000/api/chat/create", { receiverId }, {
+      const res = await axios.post(`${API_BASE_URL}/api/chat/create`, { receiverId }, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
       });
       
@@ -819,7 +820,7 @@ const UserMessages = () => {
       const formData = new FormData();
       formData.append("file", file);
       try {
-        const uploadRes = await axios.post("http://localhost:5000/api/chat/upload", formData, {
+        const uploadRes = await axios.post(`${API_BASE_URL}/api/chat/upload`, formData, {
           headers: { 
             "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${localStorage.getItem("token")}` 
@@ -852,7 +853,7 @@ const UserMessages = () => {
     setMessages((prev) => [...prev, tempMessage]);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/chat/message", messageData, {
+      const res = await axios.post(`${API_BASE_URL}/api/chat/message`, messageData, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
       });
       
@@ -891,7 +892,7 @@ const UserMessages = () => {
   const handleDeleteMessage = async (msgId, type) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/chat/message/${msgId}?deleteForEveryone=${type === "everyone"}`, {
+      await axios.delete(`${API_BASE_URL}/api/chat/message/${msgId}?deleteForEveryone=${type === "everyone"}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setMessages((prev) => prev.filter((m) => m.id !== msgId));

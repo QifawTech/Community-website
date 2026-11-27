@@ -6,6 +6,7 @@ import {
   Layers, BadgeCheck
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { API_BASE_URL } from '../../config/api';
 
 const MeetingsEvents = () => {
   const [events, setEvents] = useState([]);
@@ -48,11 +49,11 @@ const MeetingsEvents = () => {
 
   const fetchEvents = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/admin/events');
+      const res = await fetch(`${API_BASE_URL}/api/admin/events`);
       const data = await res.json();
       setEvents(Array.isArray(data) ? data : []);
 
-      const batchRes = await fetch('http://localhost:5000/api/admin/batches');
+      const batchRes = await fetch(`${API_BASE_URL}/api/admin/batches`);
       const batchData = await batchRes.json();
       setBatches(Array.isArray(batchData.batches) ? batchData.batches : []);
     } catch (error) { 
@@ -139,7 +140,7 @@ const MeetingsEvents = () => {
       amount: parseFloat(formData.amount) || 0
     };
 
-    const url = 'http://localhost:5000/api/admin/events';
+    const url = `${API_BASE_URL}/api/admin/events`;
     const method = formMode === 'create' ? 'POST' : 'PUT';
 
     try {
@@ -160,7 +161,7 @@ const MeetingsEvents = () => {
 
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this event?")) {
-      await fetch(`http://localhost:5000/api/admin/events/${id}`, { method: 'DELETE' });
+      await fetch(`${API_BASE_URL}/api/admin/events/${id}`, { method: 'DELETE' });
       setMessage('Event Deleted!'); fetchEvents(); setTimeout(() => setMessage(''), 3000);
     }
   };
@@ -168,7 +169,7 @@ const MeetingsEvents = () => {
   const handleViewRegistrations = async (event) => {
     setSelectedEvent(event);
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/events/${event.id}/registrations`);
+      const res = await fetch(`${API_BASE_URL}/api/admin/events/${event.id}/registrations`);
       const data = await res.json();
       setRegistrations(Array.isArray(data) ? data : []);
       setIsRegModalOpen(true);
@@ -178,7 +179,7 @@ const MeetingsEvents = () => {
   const handleViewAttendance = async (event) => {
     setSelectedEvent(event);
     try {
-      const res = await fetch(`http://localhost:5000/api/admin/events/${event.id}/registrations`);
+      const res = await fetch(`${API_BASE_URL}/api/admin/events/${event.id}/registrations`);
       const data = await res.json();
       setRegistrations(Array.isArray(data) ? data : []);
       setIsAttendanceModalOpen(true);
@@ -186,10 +187,10 @@ const MeetingsEvents = () => {
   };
 
   const handleAttendanceUpdate = async (regId, attendance) => {
-    await fetch('http://localhost:5000/api/admin/attendance', {
+    await fetch(`${API_BASE_URL}/api/admin/attendance`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ registrationId: regId, attendance })
     });
-    const res = await fetch(`http://localhost:5000/api/admin/events/${selectedEvent.id}/registrations`);
+    const res = await fetch(`${API_BASE_URL}/api/admin/events/${selectedEvent.id}/registrations`);
     const data = await res.json();
     setRegistrations(Array.isArray(data) ? data : []);
   };

@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import UserSidebar from "../../components/user/UserSidebar";
 import UserHeader from "../../components/user/UserHeader";
 import axios from "axios";
+import { API_BASE_URL } from '../../config/api';
 
 const themeEngineStyles = `
   /* Global Dark Mode Engine for User Dashboard */
@@ -149,10 +150,14 @@ const UserDashboard = () => {
   };
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "/";
+      return;
+    }
     const fetchUser = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await axios.get("http://localhost:5000/api/user/profile", {
+        const res = await axios.get(`${API_BASE_URL}/api/user/profile`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setUserData(res.data);

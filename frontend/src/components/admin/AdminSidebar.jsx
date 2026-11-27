@@ -5,12 +5,14 @@ import {
   ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../../config/api';
 
 const AdminSidebar = ({ adminData, isMinimized, toggleMinimize }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
     navigate('/');
   };
 
@@ -18,7 +20,7 @@ const AdminSidebar = ({ adminData, isMinimized, toggleMinimize }) => {
   const getSafeImageUrl = (url) => {
     if (!url) return null;
     if (url.startsWith("http") || url.startsWith("blob")) return url;
-    return `http://localhost:5000${url.startsWith('/') ? '' : '/'}${url}`;
+    return `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
   const menuItems = [

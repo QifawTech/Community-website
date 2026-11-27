@@ -626,7 +626,8 @@ router.post("/invitations", authMiddleware, async (req, res) => {
     const token = crypto.randomBytes(8).toString('hex');
     
     // 🌟 Main Link: Sender name & Invitee name link la sethu anuppurom
-    const inviteLink = `http://localhost:5173/register?invite=${token}&sender=${senderName}&name=${encodeURIComponent(inviteeName)}`;
+    const frontendUrl = (process.env.FRONTEND_URL || process.env.CLIENT_URL?.split(',')[0] || 'http://localhost:5173').trim().replace(/\/+$/, '');
+    const inviteLink = `${frontendUrl}/register?invite=${token}&sender=${senderName}&name=${encodeURIComponent(inviteeName)}`;
 
     const invitation = await prisma.invitation.create({
       data: { senderId, inviteeName, inviteeEmail, inviteLink }

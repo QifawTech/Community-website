@@ -8,7 +8,7 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar 
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, getMediaUrl } from '../../config/api';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -421,8 +421,8 @@ const AdminDashboard = () => {
             <div className="d-flex flex-column gap-2">
               {recentUsers.map((u, idx) => (
                 <div key={u.id} className="d-flex gap-3 align-items-center p-2 rounded-3 hover-bg-light transition-all">
-                  <div className="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 border border-danger border-opacity-10" style={{ width: '38px', height: '38px', fontSize: '14px' }}>
-                    {u.business?.businessName?.charAt(0) || 'U'}
+                  <div className="bg-danger bg-opacity-10 text-danger rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 border border-danger border-opacity-10 overflow-hidden" style={{ width: '38px', height: '38px', fontSize: '14px' }}>
+                    {getMediaUrl(u.profileImage) ? <img src={getMediaUrl(u.profileImage)} alt={u.business?.fullName || u.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (u.business?.businessName?.charAt(0) || 'U')}
                   </div>
                   <div className={`flex-grow-1 ${idx !== recentUsers.length - 1 ? 'border-bottom pb-2' : ''}`} style={{ minWidth: 0 }}>
                     <p className="mb-0 text-secondary" style={{ fontSize: '13.5px', wordBreak: 'break-word' }}>

@@ -4,7 +4,7 @@ import {
   MapPin, Briefcase, User, ChevronLeft, ChevronRight, Download, Send, Globe, UserCheck
 } from 'lucide-react';
 import jsPDF from 'jspdf';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, getMediaUrl } from '../../config/api';
 
 const MembershipRequests = () => {
   const [users, setUsers] = useState([]);
@@ -215,7 +215,7 @@ const MembershipRequests = () => {
                 {/* List View (Collapsed) */}
                 <div className="request-row-main">
                   <div className="request-row-left">
-                    <div className="avatar-lg">{user.business?.businessName?.charAt(0) || displayName?.charAt(0) || 'B'}</div>
+                    <div className="avatar-lg overflow-hidden">{getMediaUrl(user.profileImage) ? <img src={getMediaUrl(user.profileImage)} alt={displayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (user.business?.businessName?.charAt(0) || displayName?.charAt(0) || 'B')}</div>
                     <div className="request-identity">
                       <div className="request-name-line">
                         <span className="applicant-name">{displayName}</span>
@@ -255,8 +255,8 @@ const MembershipRequests = () => {
                       
                       {/* Profile Info */}
                       <div className="col-12 col-lg-3 text-center border-end-lg d-flex flex-column align-items-center justify-content-center py-2">
-                        <div className="avatar-xl mx-auto mb-3">
-                          {user.business?.businessName?.charAt(0) || displayName?.charAt(0) || 'B'}
+                        <div className="avatar-xl mx-auto mb-3 overflow-hidden">
+                          {getMediaUrl(user.profileImage) ? <img src={getMediaUrl(user.profileImage)} alt={displayName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : (user.business?.businessName?.charAt(0) || displayName?.charAt(0) || 'B')}
                         </div>
                         <h5 className="fw-bold text-dark mb-1">{displayName}</h5>
                         <p className="text-muted small mb-2">{user.business?.designation || 'Founder'}</p>
@@ -267,49 +267,61 @@ const MembershipRequests = () => {
 
                       {/* Details Grid */}
                       <div className="col-12 col-lg-6">
-                        <div className="row g-3 g-md-4">
+                        <div className="row g-3">
                           <div className="col-12 col-md-6">
-                            <h6 className="detail-section-title mb-3"><User size={15} className="text-danger"/> Personal Details</h6>
-                            <div className="details-list">
-                              <div className="detail-item"><Mail size={14}/> <span className="text-break">{user.email}</span></div>
-                              <div className="detail-item"><Phone size={14}/> <span>{user.business?.phone || user.phone || 'N/A'}</span></div>
-                              <div className="detail-item"><Briefcase size={14}/> <span>{user.business?.designation || 'N/A'}</span></div>
-                            </div>
-                          </div>
-                          <div className="col-12 col-md-6">
-                            <h6 className="detail-section-title mb-3"><Briefcase size={15} className="text-danger"/> Business Details</h6>
-                            <div className="details-list">
-                              <div className="detail-item justify-content-between gap-2"><span className="text-muted">Name</span> <strong className="text-dark text-end">{user.business?.businessName}</strong></div>
-                              <div className="detail-item justify-content-between gap-2"><span className="text-muted">Category</span> <strong className="text-dark text-end">{user.business?.categoryName || user.business?.category || 'N/A'}</strong></div>
-                              <div className="detail-item justify-content-between gap-2">
-                                <span className="text-muted">Website</span> 
-                                {user.business?.website ? (
-                                  <a href={user.business.website} target="_blank" rel="noopener noreferrer" className="text-danger text-decoration-none fw-semibold d-inline-flex align-items-center gap-1">
-                                    <Globe size={14} /> Visit
-                                  </a>
-                                ) : (
-                                  <strong className="text-muted">N/A</strong>
-                                )}
+                            <div className="detail-card h-100">
+                              <h6 className="detail-section-title mb-3"><User size={15} className="text-danger"/> Personal Details</h6>
+                              <div className="details-list">
+                                <div className="detail-item"><Mail size={14}/> <span className="text-break">{user.email}</span></div>
+                                <div className="detail-item"><Phone size={14}/> <span>{user.business?.phone || user.phone || 'N/A'}</span></div>
+                                <div className="detail-item"><Briefcase size={14}/> <span>{user.business?.designation || 'N/A'}</span></div>
                               </div>
                             </div>
                           </div>
-                          <div className="col-12 mt-1">
-                            <h6 className="detail-section-title mb-3"><MapPin size={15} className="text-danger"/> Location & Referral</h6>
-                            <div className="details-list row g-2">
-                              <div className="col-12 col-sm-6 detail-item"><span className="text-muted">City:</span> <strong className="text-dark">{user.business?.city || 'N/A'}</strong></div>
-                              <div className="col-12 col-sm-6 detail-item"><span className="text-muted">Address:</span> <strong className="text-dark text-break">{user.business?.address || 'N/A'}</strong></div>
-                              <div className="col-12 detail-item mt-1 flex-wrap">
-                                <UserCheck size={14} className="text-danger" />
-                                <span className="text-muted">Referred By:</span>
-                                {referrerName ? (
-                                  <strong className="text-dark text-break">
-                                    {referrerName}
-                                    {user.referredBy?.business?.businessName ? ` (${user.referredBy.business.businessName})` : ''}
-                                    {user.referredBy?.email ? ` · ${user.referredBy.email}` : ''}
-                                  </strong>
-                                ) : (
-                                  <span className="text-muted">Direct / Organic</span>
-                                )}
+                          <div className="col-12 col-md-6">
+                            <div className="detail-card h-100">
+                              <h6 className="detail-section-title mb-3"><Briefcase size={15} className="text-danger"/> Business Details</h6>
+                              <div className="details-list">
+                                <div className="detail-item justify-content-between gap-2"><span className="text-muted">Name</span> <strong className="text-dark text-end">{user.business?.businessName || 'N/A'}</strong></div>
+                                <div className="detail-item justify-content-between gap-2"><span className="text-muted">Category</span> <strong className="text-dark text-end">{user.business?.categoryName || user.business?.category || 'N/A'}</strong></div>
+                                <div className="detail-item justify-content-between gap-2">
+                                  <span className="text-muted">Website</span>
+                                  {user.business?.website ? (
+                                    <a href={user.business.website} target="_blank" rel="noopener noreferrer" className="text-danger text-decoration-none fw-semibold d-inline-flex align-items-center gap-1">
+                                      <Globe size={14} /> Visit
+                                    </a>
+                                  ) : (
+                                    <strong className="text-muted">N/A</strong>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="col-12">
+                            <div className="detail-card">
+                              <h6 className="detail-section-title mb-3"><MapPin size={15} className="text-danger"/> Location & Referral</h6>
+                              <div className="row g-2">
+                                <div className="col-12 col-sm-6">
+                                  <div className="detail-item"><span className="text-muted">City:</span> <strong className="text-dark">{user.business?.city || 'N/A'}</strong></div>
+                                </div>
+                                <div className="col-12 col-sm-6">
+                                  <div className="detail-item"><span className="text-muted">Address:</span> <strong className="text-dark text-break">{user.business?.address || 'N/A'}</strong></div>
+                                </div>
+                                <div className="col-12">
+                                  <div className="detail-item flex-wrap pt-1 border-top">
+                                    <UserCheck size={14} className="text-danger" />
+                                    <span className="text-muted">Referred By:</span>
+                                    {referrerName ? (
+                                      <strong className="text-dark text-break">
+                                        {referrerName}
+                                        {user.referredBy?.business?.businessName ? ` (${user.referredBy.business.businessName})` : ''}
+                                        {user.referredBy?.email ? ` · ${user.referredBy.email}` : ''}
+                                      </strong>
+                                    ) : (
+                                      <span className="text-muted">Direct / Organic</span>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -677,6 +689,7 @@ const MembershipRequests = () => {
         .status-rejected { background: #fee2e2; color: #991b1b; }
 
         /* Details List */
+        .detail-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; }
         .details-list { display: flex; flex-direction: column; gap: 9px; }
         .detail-item {
           display: flex;

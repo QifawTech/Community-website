@@ -4,7 +4,7 @@ import {
   MoreVertical, Eye, Edit, Play, Pause, X, ChevronLeft, ChevronRight,
   Mail, Phone, MapPin, Globe, Calendar, User
 } from 'lucide-react';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, getMediaUrl } from '../../config/api';
 
 const BusinessManagement = () => {
   const [businesses, setBusinesses] = useState([]);
@@ -348,7 +348,7 @@ const BusinessManagement = () => {
                     <td className="py-3 px-4 text-muted fw-medium">{indexOfFirstItem + index + 1}</td>
                     <td className="py-3">
                       <div className="d-flex align-items-center gap-3">
-                        <div className="avatar-circle bg-primary bg-opacity-10 text-primary hover-scale">{b.business?.businessName?.charAt(0)}</div>
+                        <div className="avatar-circle bg-primary bg-opacity-10 text-primary hover-scale overflow-hidden">{getMediaUrl(b.profileImage) ? <img src={getMediaUrl(b.profileImage)} alt={b.business?.businessName || 'Member'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : b.business?.businessName?.charAt(0)}</div>
                         <div style={{ minWidth: 0 }}>
                           <div className="fw-bold text-dark" style={{ fontSize: '14px' }}>{b.business?.businessName}</div>
                           <div className="text-muted text-truncate" style={{maxWidth:'170px', fontSize:'12.5px'}}>{b.business?.website}</div>
@@ -457,7 +457,7 @@ const BusinessManagement = () => {
             <div key={b.id} className="biz-mobile-card bg-white rounded-4 border hover-lift animate-row">
               <div className="d-flex justify-content-between align-items-start gap-2.5 mb-3">
                 <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
-                  <div className="avatar-circle bg-primary bg-opacity-10 text-primary" style={{ fontSize: '15px' }}>{b.business?.businessName?.charAt(0)}</div>
+                  <div className="avatar-circle bg-primary bg-opacity-10 text-primary overflow-hidden" style={{ fontSize: '15px' }}>{getMediaUrl(b.profileImage) ? <img src={getMediaUrl(b.profileImage)} alt={b.business?.businessName || 'Member'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : b.business?.businessName?.charAt(0)}</div>
                   <div style={{ minWidth: 0 }}>
                     <div className="fw-bold text-dark text-truncate" style={{ fontSize: '15.5px', lineHeight: 1.3 }}>{b.business?.businessName}</div>
                     <span className="badge bg-light text-secondary border mt-1.5" style={{ fontSize: '11px', fontWeight: 600 }}>
@@ -535,8 +535,8 @@ const BusinessManagement = () => {
               <button type="button" onClick={() => setViewModalOpen(false)} className="btn-close-circle">
                 <X size={18} />
               </button>
-              <div className="avatar-hero">
-                {selectedBusiness.business?.businessName?.charAt(0)}
+              <div className="avatar-hero overflow-hidden">
+                {getMediaUrl(selectedBusiness.profileImage) ? <img src={getMediaUrl(selectedBusiness.profileImage)} alt={selectedBusiness.business?.businessName || 'Member'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : selectedBusiness.business?.businessName?.charAt(0)}
               </div>
             </div>
 

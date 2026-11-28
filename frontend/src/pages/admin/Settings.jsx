@@ -234,11 +234,6 @@ const Settings = () => {
                         <input type="file" id="profile-pic" accept="image/*" onChange={handleImageUpload} hidden />
                       </label>
                     </div>
-                    <div className="mt-2.5">
-                      <button type="button" className="btn btn-outline-secondary rounded-3 fw-semibold px-3.5 py-1.5 btn-animate" style={{ fontSize: '13px' }} onClick={() => document.getElementById('profile-pic').click()}>
-                        <Camera size={14} className="me-1.5"/> Change Photo
-                      </button>
-                    </div>
                   </div>
 
                   <div className="col-12 col-md-8">

@@ -14,6 +14,7 @@ const getAllMemberships = async (req, res) => {
         status: true,
         fullName: true,
         phone: true,
+        profileImage: true,
         batchId: true,
         referredById: true,
         createdAt: true,
@@ -363,7 +364,7 @@ const changePassword = async (req, res) => {
 //         take: 3,
 //         include: {
 //           members: {
-//             select: { id: true, fullName: true, username: true },
+//             select: { id: true, fullName: true, username: true, profileImage: true },
 //           },
 //         },
 //       }),
@@ -483,6 +484,7 @@ const getDashboardStats = async (req, res) => {
           email: true,
           status: true,
           fullName: true,
+          profileImage: true,
           createdAt: true,
           business: true,
           referredBy: {

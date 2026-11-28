@@ -3,7 +3,7 @@ import {
   Layers, Users, CheckCircle, Clock, Plus, Search, Eye, 
   X, ChevronLeft, ChevronRight, Briefcase 
 } from 'lucide-react';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, getMediaUrl } from '../../config/api';
 
 const BatchManagement = () => {
   const [batches, setBatches] = useState([]);
@@ -267,8 +267,12 @@ const BatchManagement = () => {
                   {selectedBatch.members.map(m => (
                     <div key={m.id} className="batch-member-row d-flex align-items-center justify-content-between gap-2 p-2 border rounded-3 hover-bg-light transition-all">
                       <div className="d-flex align-items-center gap-2 min-w-0">
-                        <div className="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style={{ width: '28px', height: '28px', fontSize: '11px' }}>
-                          {m.business?.businessName?.charAt(0)}
+                        <div className="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 overflow-hidden" style={{ width: '32px', height: '32px', fontSize: '12px' }}>
+                          {getMediaUrl(m.profileImage) ? (
+                            <img src={getMediaUrl(m.profileImage)} alt={m.business?.fullName || m.username} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : (
+                            m.business?.businessName?.charAt(0) || m.fullName?.charAt(0) || 'M'
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="fw-bold text-dark text-truncate" style={{ fontSize: '12.5px' }}>{m.business?.fullName || m.username}</div>

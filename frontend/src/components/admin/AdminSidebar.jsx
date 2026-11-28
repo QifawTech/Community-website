@@ -101,7 +101,7 @@ const AdminSidebar = ({ adminData, isMinimized, toggleMinimize }) => {
       </div>
 
       {/* Navigation */}
-      <nav className="sidebar-nav-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '6px', flexGrow: 1, overflowY: 'auto', overflowX: 'hidden' }}>
+      <nav className="sidebar-nav-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '6px', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}>
         {menuItems.map((item) => (
           <NavLink 
             key={item.name} 
@@ -117,7 +117,7 @@ const AdminSidebar = ({ adminData, isMinimized, toggleMinimize }) => {
       </nav>
 
       {/* Logout */}
-      <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+      <div style={{ marginTop: '12px', paddingTop: '12px', paddingBottom: 'env(safe-area-inset-bottom, 4px)', borderTop: '1px solid rgba(255,255,255,0.1)', flexShrink: 0 }}>
         <button 
           onClick={handleLogout} 
           style={{ ...getLinkStyle(false), color: '#dc3545', width: '100%', border: 'none', background: 'transparent', cursor: 'pointer' }}

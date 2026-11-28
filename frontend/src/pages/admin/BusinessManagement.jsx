@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Briefcase, CheckCircle, PauseCircle, Building2, Search, Filter, 
   MoreVertical, Eye, Edit, Play, Pause, X, ChevronLeft, ChevronRight,
@@ -527,7 +528,7 @@ const BusinessManagement = () => {
       )}
 
       {/* ================= VIEW MODAL ================= */}
-      {viewModalOpen && selectedBusiness && (
+      {viewModalOpen && selectedBusiness && createPortal(
         <div className="modal-backdrop-custom">
           <div className="modal-unique animate-modal" style={{ maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
             
@@ -617,11 +618,12 @@ const BusinessManagement = () => {
 
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* --- EDIT MODAL --- */}
-      {editModalOpen && (
+      {editModalOpen && createPortal(
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '600px', maxHeight: '90vh', overflowY: 'auto' }}>
              <div className="d-flex justify-content-between align-items-center mb-3 border-bottom pb-3">
@@ -670,7 +672,8 @@ const BusinessManagement = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* CSS STYLES */}
@@ -861,7 +864,7 @@ const BusinessManagement = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: 3000;
+          z-index: 9999;
           padding: 1rem;
           overflow-y: auto;
         }

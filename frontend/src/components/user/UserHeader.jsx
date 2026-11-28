@@ -5,7 +5,7 @@ import axios from "axios";
 import { io } from "socket.io-client";
 import { 
   Search, Bell, MessageSquare, ChevronDown, Menu, 
-  FileText, Sun, Moon 
+  FileText, Sun, Moon, LogOut 
 } from "lucide-react";
 import { API_BASE_URL } from '../../config/api';
 
@@ -348,6 +348,17 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
             </div>
             <ChevronDown size={15} color={isDark ? "#94a3b8" : "#64748b"} className="d-none d-md-block" />
           </div>
+
+          {/* MOBILE LOGOUT */}
+          <button
+            type="button"
+            onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("role"); navigate("/"); }}
+            className="gf-icon-action-btn d-md-none"
+            title="Logout"
+            style={{ color: "#ef4444" }}
+          >
+            <LogOut size={18} />
+          </button>
         </div>
       </header>
     </>

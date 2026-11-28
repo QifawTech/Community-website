@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Calendar, Users, CheckCircle, Clock, Plus, Search, MoreVertical, 
   Edit, Trash2, X, Video, MapPin, Upload, FileText, 
@@ -510,7 +511,8 @@ const MeetingsEvents = () => {
       )}
 
       {/* --- CREATE / EDIT EVENT MODAL --- */}
-      {isFormModalOpen && (
+      {isFormModalOpen && createPortal(
+        <div className="events-mgmt-wrapper" style={{ position: "relative", zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '700px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -636,7 +638,7 @@ const MeetingsEvents = () => {
                        )}
                      </div>
                    </div>
-                 )}
+                  )}
               </div>
               
               <div className="modal-footer-custom d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
@@ -646,10 +648,13 @@ const MeetingsEvents = () => {
             </form>
           </div>
         </div>
+              </div>,
+        document.body
       )}
 
       {/* 🌟 NEW: VIEW DETAILS MODAL (Image fix & Batch name fix) */}
-      {isViewModalOpen && viewEvent && (
+      {isViewModalOpen && viewEvent && createPortal(
+        <div className="events-mgmt-wrapper" style={{ position: "relative", zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '500px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -721,10 +726,13 @@ const MeetingsEvents = () => {
             </div>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* --- REGISTRATIONS MODAL --- */}
-      {isRegModalOpen && selectedEvent && (
+      {isRegModalOpen && selectedEvent && createPortal(
+        <div className="events-mgmt-wrapper" style={{ position: "relative", zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '800px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -794,10 +802,13 @@ const MeetingsEvents = () => {
             </div>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* --- ATTENDANCE MODAL --- */}
-      {isAttendanceModalOpen && selectedEvent && (
+      {isAttendanceModalOpen && selectedEvent && createPortal(
+        <div className="events-mgmt-wrapper" style={{ position: "relative", zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '600px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -840,10 +851,13 @@ const MeetingsEvents = () => {
             </div>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* 🚨 PUTHU QR CODE MODAL */}
-      {isQRModalOpen && qrEvent && (
+      {isQRModalOpen && qrEvent && createPortal(
+        <div className="events-mgmt-wrapper" style={{ position: "relative", zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal text-center" style={{ maxWidth: '400px' }}>
              <div className="d-flex justify-content-between align-items-center mb-3">
@@ -869,6 +883,8 @@ const MeetingsEvents = () => {
             <button type="button" onClick={() => setIsQRModalOpen(false)} className="btn btn-secondary w-100 py-2 fw-medium rounded-3">Close</button>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* CSS STYLES */}
@@ -984,7 +1000,7 @@ const MeetingsEvents = () => {
         /* Modals */
         .image-upload-box { width: 100px; height: 100px; border-radius: 12px; background-size: cover; background-position: center; position: relative; overflow: hidden; border: 2px dashed #cbd5e1; }
         .upload-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
+        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto; }
         .modal-content-custom { background: #fff; border-radius: 18px; border: 1px solid var(--ev-line); box-shadow: 0 24px 48px -12px rgba(15,23,42,0.28); width: 100%; max-height: 90dvh; overflow-y: auto; margin: auto; overscroll-behavior: contain; }
         .events-modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ev-ink); }
         .events-view-title { font-size: 17px; font-weight: 600; line-height: 1.35; }

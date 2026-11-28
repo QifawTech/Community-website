@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import AdminSidebar from './AdminSidebar';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { LogOut } from 'lucide-react';
 import { API_BASE_URL } from '../../config/api';
 
 const AdminLayout = ({ children }) => {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const [adminData, setAdminData] = useState(null); 
 
   useEffect(() => {
@@ -61,17 +63,24 @@ const AdminLayout = ({ children }) => {
       <div className="d-md-none" style={{ position: 'fixed', top: 0, left: 0, width: '100%', zIndex: 1050 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#12161a', padding: '12px 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button onClick={() => setIsMobileMenuOpen(true)} style={{ background: 'none', border: 'none', color: '#fff' }}>
+            <button onClick={() => setIsMobileMenuOpen(true)} style={{ background: 'none', border: 'none', color: '#fff' }} aria-label="Open menu">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
             <span style={{ color: '#fff', fontWeight: 'bold' }}>Admin Panel</span>
           </div>
+          <button
+            type="button"
+            onClick={() => { localStorage.removeItem('token'); localStorage.removeItem('role'); navigate('/', { replace: true }); }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(220, 53, 69, 0.14)', color: '#f87171', border: '1px solid rgba(220, 53, 69, 0.35)', borderRadius: '8px', padding: '6px 10px', fontSize: '12.5px', fontWeight: 600 }}
+          >
+            <LogOut size={15} /> Logout
+          </button>
         </div>
       </div>
 
       <div 
         className={`d-md-none ${isMobileMenuOpen ? 'mobile-open' : ''}`} 
-        style={{ position: 'fixed', top: 0, left: 0, zIndex: 1060, transform: isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.3s', width: '260px', height: '100vh', backgroundColor: '#12161a', overflowY: 'auto' }}
+        style={{ position: 'fixed', top: 0, left: 0, zIndex: 1060, transform: isMobileMenuOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.3s', width: '260px', height: '100dvh', maxHeight: '100dvh', backgroundColor: '#12161a', overflow: 'hidden' }}
       >
          <AdminSidebar adminData={adminData} isMinimized={false} toggleMinimize={() => setIsMobileMenuOpen(false)} />
       </div>

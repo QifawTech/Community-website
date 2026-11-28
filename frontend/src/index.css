@@ -464,7 +464,10 @@ a { text-decoration: none !important; }
   /* User Sidebar Mobile */
   .user-sidebar {
     position: fixed;
-    height: 100vh;
+    top: 0;
+    left: 0;
+    height: 100dvh;
+    max-height: 100dvh;
     z-index: 1050;
     transform: translateX(-100%);
   }

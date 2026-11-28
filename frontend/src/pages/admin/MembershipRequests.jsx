@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Search, X, Mail, Phone, CheckCircle, Clock, XCircle, 
   MapPin, Briefcase, User, ChevronLeft, ChevronRight, Download, Send, Globe, UserCheck
@@ -399,7 +400,7 @@ const MembershipRequests = () => {
       )}
 
       {/* ✉️ Send Message Modal */}
-      {msgModalOpen && msgTargetUser && (
+      {msgModalOpen && msgTargetUser && createPortal(
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-4 animate-modal" style={{ maxWidth: '420px' }}>
             <div className="d-flex justify-content-between align-items-center mb-3">
@@ -418,7 +419,8 @@ const MembershipRequests = () => {
               Send Email
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* CSS STYLES */}
@@ -746,7 +748,7 @@ const MembershipRequests = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: 3000;
+          z-index: 9999;
           padding: 1rem;
           overflow-y: auto;
         }

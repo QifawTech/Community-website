@@ -207,7 +207,8 @@ const sidebarStyles = `
   /* Footer Logout */
   .user-sidebar .sidebar-footer {
     margin-top: auto;
-    padding: 14px 12px;
+    flex-shrink: 0;
+    padding: 14px 12px calc(14px + env(safe-area-inset-bottom, 0px)) 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
 
@@ -311,7 +312,7 @@ const UserSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
           </button>
         </div>
 
-        <nav className="sidebar-nav" style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+        <nav className="sidebar-nav" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden" }}>
           {menuItems.map((item) => (
             <NavLink
               key={item.name}

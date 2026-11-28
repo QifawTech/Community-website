@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Layers, Search, Plus, Edit, Trash2, X, Eye, LayoutList, ChevronLeft, ChevronRight } from 'lucide-react';
 import { API_BASE_URL } from '../../config/api';
 
@@ -273,7 +274,7 @@ const BusinessCategories = () => {
       )}
 
       {/* --- ADD / EDIT MODAL --- */}
-      {isModalOpen && (
+      {isModalOpen && createPortal(
         <div className="modal-backdrop-custom" onClick={() => setIsModalOpen(false)}>
           <div className="modal-content-custom p-4 animate-modal" style={{ maxWidth: '500px' }} onClick={(e) => e.stopPropagation()}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -304,7 +305,8 @@ const BusinessCategories = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* CSS STYLES */}
@@ -434,7 +436,7 @@ const BusinessCategories = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: 3000;
+          z-index: 9999;
           padding: 1rem;
           overflow-y: auto;
           box-sizing: border-box;

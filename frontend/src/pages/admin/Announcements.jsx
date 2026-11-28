@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Megaphone, CheckCircle, FileEdit, Clock, Plus, Search, 
   MoreVertical, Eye, Edit, Trash2, X, Paperclip, ChevronLeft, ChevronRight, Users
@@ -402,7 +403,8 @@ const Announcements = () => {
       )}
 
       {/* CREATE / EDIT MODAL */}
-      {isFormModalOpen && (
+      {isFormModalOpen && createPortal(
+        <div className="ann-wrapper" style={{ position: 'relative', zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '900px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -536,10 +538,13 @@ const Announcements = () => {
             </form>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* PREVIEW MODAL */}
-      {isPreviewModalOpen && selectedAnn && (
+      {isPreviewModalOpen && selectedAnn && createPortal(
+        <div className="ann-wrapper" style={{ position: 'relative', zIndex: 9999 }}>
         <div className="modal-backdrop-custom">
           <div className="modal-content-custom p-3 p-sm-4 animate-modal" style={{ maxWidth: '500px' }}>
              <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
@@ -579,6 +584,8 @@ const Announcements = () => {
             </div>
           </div>
         </div>
+        </div>,
+        document.body
       )}
 
       {/* CSS STYLES */}
@@ -665,7 +672,7 @@ const Announcements = () => {
         .ann-wrapper :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--ev-accent); outline-offset: 2px; }
 
         /* Modals */
-        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
+        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.55); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto; }
         .modal-content-custom { background: #fff; border-radius: 18px; border: 1px solid var(--ev-line); box-shadow: 0 24px 48px -12px rgba(15,23,42,0.28); width: 100%; max-height: 90dvh; overflow-y: auto; margin: auto; overscroll-behavior: contain; }
         .ann-modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
         .ann-preview-title { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; word-break: break-word; }

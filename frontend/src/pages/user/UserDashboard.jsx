@@ -166,6 +166,9 @@ const UserDashboard = () => {
       }
     };
     fetchUser();
+    const handleProfileUpdate = () => fetchUser();
+    window.addEventListener('userProfileUpdated', handleProfileUpdate);
+    return () => window.removeEventListener('userProfileUpdated', handleProfileUpdate);
   }, []);
 
   return (

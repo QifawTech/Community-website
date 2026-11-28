@@ -5,7 +5,7 @@ import axios from "axios";
 import { io } from "socket.io-client";
 import { 
   Search, Bell, MessageSquare, ChevronDown, Menu, 
-  FileText, Sun, Moon, LogOut 
+  FileText, Sun, Moon 
 } from "lucide-react";
 import { API_BASE_URL } from '../../config/api';
 
@@ -145,10 +145,13 @@ const headerStyles = `
   }
 
   @media (max-width: 768px) {
-    .gf-user-header { padding: 10px 12px; }
-    .gf-header-search-wrap { margin: 0 10px !important; }
+    .gf-user-header { padding: 10px 12px; gap: 6px; }
+    .gf-header-search-wrap { margin: 0 6px !important; max-width: none !important; min-width: 0; }
+    .gf-search-pill { padding: 7px 11px; border-radius: 11px; }
+    .gf-search-dropdown { position: fixed !important; top: 68px !important; left: 12px !important; right: 12px !important; width: auto !important; z-index: 2000 !important; }
+    .gf-icon-action-btn { width: 34px; height: 34px; border-radius: 10px; }
     .gf-theme-label { display: none; }
-    .gf-theme-toggle { padding: 8px; border-radius: 11px; }
+    .gf-theme-toggle { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
   }
 `;
 
@@ -163,6 +166,10 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
   const [lastSeen, setLastSeen] = useState(() => localStorage.getItem("lastNotifSeen") || "0");
 
   const searchRef = useRef(null);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [userData?.profileImage]);
   const isDark = theme === "dark";
 
   const displayName = userData?.fullName || userData?.business?.fullName || "User Name";
@@ -246,19 +253,19 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
         {/* SEARCH BAR */}
         <div ref={searchRef} className="gf-header-search-wrap" style={{ position: "relative", flex: 1, maxWidth: "400px", margin: "0 20px" }}>
           <div className="gf-search-pill">
-            <Search size={17} color={isDark ? "#94a3b8" : "#64748b"} />
+            <Search size={16} color={isDark ? "#94a3b8" : "#64748b"} style={{ flexShrink: 0 }} />
             <input 
               type="text" 
               placeholder="Search members, posts..." 
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setShowSearch(true); }}
               onFocus={() => setShowSearch(true)}
-              style={{ border: "none", background: "transparent", outline: "none", width: "100%", marginLeft: "10px", fontSize: "13.5px", color: isDark ? "#f8fafc" : "#0f172a" }}
+              style={{ border: "none", background: "transparent", outline: "none", width: "100%", minWidth: 0, marginLeft: "8px", fontSize: "13.5px", color: isDark ? "#f8fafc" : "#0f172a" }}
             />
           </div>
 
           {showSearch && searchQuery.length >= 2 && (
-            <div style={{ position: "absolute", top: "115%", left: 0, width: "100%", background: isDark ? "#1e293b" : "#ffffff", borderRadius: "14px", boxShadow: "0 14px 30px rgba(0,0,0,0.22)", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, maxHeight: "400px", overflowY: "auto", zIndex: 1000 }}>
+            <div className="gf-search-dropdown" style={{ position: "absolute", top: "115%", left: 0, width: "100%", background: isDark ? "#1e293b" : "#ffffff", borderRadius: "14px", boxShadow: "0 14px 30px rgba(0,0,0,0.22)", border: `1px solid ${isDark ? "#334155" : "#e2e8f0"}`, maxHeight: "400px", overflowY: "auto", zIndex: 1000 }}>
               {searchResults.users.length > 0 && (
                 <div style={{ padding: "10px" }}>
                   <p style={{ margin: "0 0 8px 8px", fontSize: "11.5px", fontWeight: "700", color: "#94a3b8", textTransform: "uppercase" }}>Members</p>
@@ -299,7 +306,7 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
         </div>
 
         {/* RIGHT CONTROLS: THEME TOGGLE + NOTIFICATIONS + MESSAGES + PROFILE */}
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
           
           {/* Dark / Light Mode Toggle */}
           {toggleTheme && (
@@ -348,17 +355,6 @@ const UserHeader = ({ onMenuClick, userData, theme = "light", toggleTheme }) => 
             </div>
             <ChevronDown size={15} color={isDark ? "#94a3b8" : "#64748b"} className="d-none d-md-block" />
           </div>
-
-          {/* MOBILE LOGOUT */}
-          <button
-            type="button"
-            onClick={() => { localStorage.removeItem("token"); localStorage.removeItem("role"); navigate("/"); }}
-            className="gf-icon-action-btn d-md-none"
-            title="Logout"
-            style={{ color: "#ef4444" }}
-          >
-            <LogOut size={18} />
-          </button>
         </div>
       </header>
     </>

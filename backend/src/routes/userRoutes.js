@@ -140,7 +140,7 @@ router.put("/profile", authMiddleware, upload.fields([{ name: 'image', maxCount:
     });
     await prisma.business.update({
       where: { userId: userId },
-      data: { businessName, categoryName, description, website, address, city, designation },
+      data: { fullName, phone, businessName, categoryName, description, website, address, city, designation },
     });
     res.status(200).json({ message: "Profile updated successfully" });
   } catch (error) { res.status(500).json({ message: "Error updating profile" }); }

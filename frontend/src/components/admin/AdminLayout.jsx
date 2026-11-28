@@ -49,7 +49,7 @@ const AdminLayout = ({ children }) => {
           height: '100vh',
           backgroundColor: '#12161a',
           zIndex: 1050,
-          overflow: 'hidden'
+          overflow: 'visible'
         }}
       >
         <AdminSidebar 

@@ -64,8 +64,8 @@ const AdminSidebar = ({ adminData, isMinimized, toggleMinimize }) => {
       <button 
         onClick={toggleMinimize}
         style={{
-          position: 'absolute', top: '25px', right: '-12px', zIndex: 10,
-          width: '24px', height: '24px', borderRadius: '50%',
+          position: 'absolute', top: '24px', right: '-13px', zIndex: 1060,
+          width: '26px', height: '26px', borderRadius: '50%',
           background: '#fff', border: '1px solid #ddd', display: 'flex', alignItems: 'center', justifyContent: 'center',
           cursor: 'pointer', boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
         }}

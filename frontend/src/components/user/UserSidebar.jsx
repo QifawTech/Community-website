@@ -13,7 +13,9 @@ import {
   MessageSquare,
   Briefcase,
   LogOut,
-  Mail 
+  Mail,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import logoImage from "../../assets/Logo.png";
@@ -30,8 +32,9 @@ const sidebarStyles = `
   .user-sidebar {
     background: linear-gradient(180deg, #0f172a 0%, #111827 100%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+    position: relative;
     transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow-x: hidden;
+    overflow: visible;
   }
 
   /* Header & Brand */
@@ -273,35 +276,52 @@ const UserSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
         className={`user-sidebar ${isCollapsed ? "collapsed" : ""} ${isMobileOpen ? "mobile-open" : ""}`}
         style={{ display: "flex", flexDirection: "column" }}
       >
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="d-none d-md-flex"
+          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          style={{
+            position: "absolute",
+            top: "25px",
+            right: "-13px",
+            zIndex: 40,
+            width: "26px",
+            height: "26px",
+            borderRadius: "50%",
+            background: "#ffffff",
+            border: "1px solid #cbd5e1",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            boxShadow: "0 2px 6px rgba(15, 23, 42, 0.18)",
+            color: "#7c3aed"
+          }}
+        >
+          {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+        </button>
+
         <div className="sidebar-header">
-          {!isCollapsed && (
-            <div className="sidebar-brand-wrap">
-              <div className="sidebar-logo-ring">
-                {!logoError ? (
-                  <img
-                    src={logoImage}
-                    alt="GenFounders"
-                    className="sidebar-brand-logo"
-                    onError={() => setLogoError(true)}
-                  />
-                ) : (
-                  <div className="sidebar-brand-fallback">GF</div>
-                )}
-              </div>
+          <div className="sidebar-brand-wrap">
+            <div className="sidebar-logo-ring">
+              {!logoError ? (
+                <img
+                  src={logoImage}
+                  alt="GenFounders"
+                  className="sidebar-brand-logo"
+                  onError={() => setLogoError(true)}
+                />
+              ) : (
+                <div className="sidebar-brand-fallback">GF</div>
+              )}
+            </div>
+            {!isCollapsed && (
               <div className="sidebar-brand-text">
                 <h1 className="sidebar-brand-title">GenFounders</h1>
                 <span className="sidebar-brand-sub">Founder Portal</span>
               </div>
-            </div>
-          )}
-
-          <button
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="sidebar-toggle-btn d-none d-md-flex"
-            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            <Menu size={18} />
-          </button>
+            )}
+          </div>
 
           <button
             onClick={() => setIsMobileOpen(false)}

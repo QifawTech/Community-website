@@ -473,14 +473,16 @@ const UserProfile = () => {
       const token = localStorage.getItem("token");
       const res = await axios.get(`${API_BASE_URL}/api/user/profile`, { headers: { Authorization: `Bearer ${token}` } });
       setProfile(res.data);
+      setImgError(false);
+      setCoverError(false);
       
       setSkills(res.data.skills ? res.data.skills.split(',').map(s => s.trim()).filter(Boolean) : []);
       
       if (res.data.socialLinks) {
-        setSocialLinks(typeof res.data.socialLinks === 'string' ? JSON.parse(res.data.socialLinks) : res.data.socialLinks);
+        try { setSocialLinks(typeof res.data.socialLinks === 'string' ? JSON.parse(res.data.socialLinks) : res.data.socialLinks); } catch {}
       }
       if (res.data.privacySettings) {
-        setPrivacy(typeof res.data.privacySettings === 'string' ? JSON.parse(res.data.privacySettings) : res.data.privacySettings);
+        try { setPrivacy(typeof res.data.privacySettings === 'string' ? JSON.parse(res.data.privacySettings) : res.data.privacySettings); } catch {}
       }
 
       setFormData({
@@ -565,6 +567,7 @@ const UserProfile = () => {
       setIsEditing(false);
       setImageFile(null); setImagePreview(null);
       setCoverFile(null); setCoverPreview(null);
+      window.dispatchEvent(new Event('userProfileUpdated'));
       fetchProfile(); 
     } catch (error) {
       console.error(error);

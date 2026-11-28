@@ -606,7 +606,7 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
+    z-index: 2000;
     padding: 16px;
   }
 
@@ -621,22 +621,26 @@ const styles = `
   @keyframes modalPop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 
   .modal-header-bar {
-    padding: 18px 24px;
+    padding: 16px 22px;
     border-bottom: 1px solid #e2e8f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: #f8fafc;
+    flex-shrink: 0;
   }
 
   .modal-footer-bar {
-    padding: 16px 24px;
+    padding: 14px 22px;
     border-top: 1px solid #e2e8f0;
     display: flex;
     justify-content: flex-end;
     gap: 10px;
     background: #f8fafc;
+    flex-shrink: 0;
   }
+  .post-quill-wrap .ql-container { min-height: 130px; }
+  .post-quill-wrap .ql-editor { min-height: 130px; max-height: 220px; overflow-y: auto; }
 
   .modal-close-btn {
     background: #f1f5f9;
@@ -919,7 +923,10 @@ const styles = `
       padding: 6px 11px;
       font-size: 12.5px;
     }
-    .post-drawer-modal { height: 92vh !important; border-radius: 20px !important; }
+    .modal-backdrop-custom { padding: 8px !important; align-items: flex-end !important; }
+    .post-drawer-modal { height: auto !important; max-height: 90dvh !important; border-radius: 18px !important; }
+    .modal-header-bar { padding: 14px 16px; }
+    .modal-footer-bar { padding: 12px 16px; }
   }
 `;
 
@@ -1580,13 +1587,13 @@ const UserCommunity = () => {
         {/* CREATE / EDIT POST MODAL WITH IMAGE UPLOAD */}
         {isPostModalOpen && (
           <div className="modal-backdrop-custom" onClick={() => setIsPostModalOpen(false)} style={{ justifyContent: "flex-end" }}>
-            <div className="modal-content-custom post-drawer-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "600px", height: "94vh", display: "flex", flexDirection: "column" }}>
+            <div className="modal-content-custom post-drawer-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "600px", height: "auto", maxHeight: "90dvh", display: "flex", flexDirection: "column" }}>
               <div className="modal-header-bar">
                 <h3 style={{ margin: 0, fontSize: "17px", fontWeight: "800" }}>{editingPost ? "Edit Post" : "Create New Post"}</h3>
                 <button onClick={() => setIsPostModalOpen(false)} className="modal-close-btn"><X size={18} /></button>
               </div>
               
-              <div style={{ padding: "22px 24px", flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "16px" }}>
+              <div style={{ padding: "18px 20px", flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", display: "flex", flexDirection: "column", gap: "16px" }}>
                 {/* Post Type Selector */}
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ fontSize: "12.5px", fontWeight: "700", color: "#94a3b8" }}>Post Type:</span>
@@ -1598,8 +1605,8 @@ const UserCommunity = () => {
                 </div>
 
                 {/* Rich Text Editor */}
-                <div style={{ flex: 1, minHeight: "200px", display: "flex", flexDirection: "column" }}>
-                  <ReactQuill theme="snow" value={newPostText} onChange={setNewPostText} placeholder="Share an update, insight, or requirement..." style={{ height: "210px", marginBottom: "42px" }} />
+                <div className="post-quill-wrap" style={{ display: "flex", flexDirection: "column" }}>
+                  <ReactQuill theme="snow" value={newPostText} onChange={setNewPostText} placeholder="Share an update, insight, or requirement..." />
                 </div>
 
                 {/* Image Upload & Preview Section */}

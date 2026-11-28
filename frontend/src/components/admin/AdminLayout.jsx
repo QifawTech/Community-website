@@ -1,11 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import AdminSidebar from './AdminSidebar';
+import { useLocation } from 'react-router-dom';
 import { API_BASE_URL } from '../../config/api';
 
 const AdminLayout = ({ children }) => {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
   const [adminData, setAdminData] = useState(null); 
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -84,7 +90,9 @@ const AdminLayout = ({ children }) => {
           padding: '30px', 
           transition: 'margin-left 0.3s ease', 
           marginLeft: isMinimized ? '85px' : '260px',
-          width: '100%',
+          width: isMinimized ? 'calc(100% - 85px)' : 'calc(100% - 260px)',
+          minWidth: 0,
+          overflowX: 'hidden',
           minHeight: '100vh',
           paddingTop: '30px' 
         }}
@@ -97,7 +105,8 @@ const AdminLayout = ({ children }) => {
         @media (max-width: 768px) {
           .main-content-responsive { 
             margin-left: 0 !important; 
-            padding-top: 80px !important; 
+            width: 100% !important;
+            padding: 76px 14px 24px 14px !important; 
           }
         }
       `}</style>

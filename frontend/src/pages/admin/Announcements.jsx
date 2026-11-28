@@ -455,7 +455,7 @@ const Announcements = () => {
                                ['clean']
                              ]
                            }}
-                           style={{ height: '200px', marginBottom: '40px' }}
+                           style={{ marginBottom: 0 }}
                          />
                       </div>
                    </div>
@@ -665,20 +665,20 @@ const Announcements = () => {
         .ann-wrapper :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--ev-accent); outline-offset: 2px; }
 
         /* Modals */
-        .modal-backdrop-custom { position: fixed; inset: 0; width: 100vw; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
+        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
         .modal-content-custom { background: #fff; border-radius: 18px; border: 1px solid var(--ev-line); box-shadow: 0 24px 48px -12px rgba(15,23,42,0.28); width: 100%; max-height: 90dvh; overflow-y: auto; margin: auto; overscroll-behavior: contain; }
         .ann-modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
         .ann-preview-title { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; word-break: break-word; }
         .ql-editor-preview { overflow-wrap: anywhere; }
 
         /* Quill */
-        .ql-editor { min-height: 150px; font-family: 'Inter', sans-serif; font-size: 14px; }
+        .ql-editor { min-height: 150px; max-height: 240px; overflow-y: auto; font-family: 'Inter', sans-serif; font-size: 14px; }
         .ql-toolbar { border-top-left-radius: 10px; border-top-right-radius: 10px; background: #f8fafc; }
         .ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--ev-line) !important; }
         .ql-container { font-family: 'Inter', sans-serif; }
 
         /* Motion: one quiet entrance, modal answers the click */
-        @keyframes evFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes evFade { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in, .animate-slide-up, .animate-slide-down, .animate-row { animation: evFade .3s ease-out both; }
         .animate-modal { animation: evPop .22s cubic-bezier(0.16, 1, 0.3, 1) both; }
         @keyframes evPop { from { opacity: 0; transform: scale(0.97) translateY(8px); } to { opacity: 1; transform: none; } }

@@ -725,10 +725,9 @@ const MembershipRequests = () => {
         /* Modal */
         .modal-backdrop-custom {
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
+          inset: 0;
+          width: 100%;
+          height: 100dvh;
           background-color: rgba(15,23,42,0.6);
           backdrop-filter: blur(5px);
           display: flex;
@@ -736,12 +735,16 @@ const MembershipRequests = () => {
           justify-content: center;
           z-index: 3000;
           padding: 1rem;
+          overflow-y: auto;
         }
         .modal-content-custom {
           background: #fff;
           border-radius: 20px;
           box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
           width: 100%;
+          max-height: 90dvh;
+          overflow-y: auto;
+          margin: auto;
         }
         .animate-modal { animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes scaleUp {

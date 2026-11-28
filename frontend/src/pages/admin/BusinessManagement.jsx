@@ -854,16 +854,16 @@ const BusinessManagement = () => {
         /* Modals */
         .modal-backdrop-custom {
           position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
+          inset: 0;
+          width: 100%;
+          height: 100dvh;
           background-color: rgba(15, 23, 42, 0.58);
           display: flex;
           align-items: center;
           justify-content: center;
           z-index: 3000;
           padding: 1rem;
+          overflow-y: auto;
         }
         .modal-content-custom {
           background: #ffffff;
@@ -871,6 +871,9 @@ const BusinessManagement = () => {
           border: 1px solid #e2e8f0;
           box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24);
           width: 100%;
+          max-height: 90dvh;
+          overflow-y: auto;
+          margin: auto;
           outline: none;
         }
         .animate-modal { animation: scaleUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -888,6 +891,9 @@ const BusinessManagement = () => {
           box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24);
           overflow: hidden;
           position: relative;
+          max-height: 90dvh;
+          overflow-y: auto;
+          margin: auto;
           outline: none;
         }
         .modal-cover { height: 112px; background: linear-gradient(135deg, #12161a 0%, #2a343f 100%); position: relative; display: flex; justify-content: center; }
@@ -899,7 +905,7 @@ const BusinessManagement = () => {
         .detail-box:hover { background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transform: translateY(-2px); }
 
         /* Animations */
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
         
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }

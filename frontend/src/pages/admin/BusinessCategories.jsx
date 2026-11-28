@@ -426,20 +426,17 @@ const BusinessCategories = () => {
         /* Modal Styles */
         .modal-backdrop-custom {
           position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          width: 100vw;
-          min-width: 100%;
-          height: 100vh;
-          min-height: 100dvh;
+          inset: 0;
+          width: 100%;
+          height: 100dvh;
           background-color: rgba(15, 23, 42, 0.58);
+          backdrop-filter: blur(2px);
           display: flex;
           align-items: center;
           justify-content: center;
-          z-index: 9999;
+          z-index: 3000;
           padding: 1rem;
+          overflow-y: auto;
           box-sizing: border-box;
         }
         .modal-content-custom {
@@ -447,15 +444,16 @@ const BusinessCategories = () => {
           border-radius: 20px;
           box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
           width: 100%;
-          max-height: 90vh;
+          max-height: 90dvh;
           overflow-y: auto;
+          margin: auto;
           box-sizing: border-box;
         }
         .animate-modal { animation: scaleUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes scaleUp { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
         /* Animations */
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
         
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -512,8 +510,8 @@ const BusinessCategories = () => {
             padding: 16px 14px;
             border-radius: 15px !important;
           }
-          .modal-backdrop-custom { padding: 14px; }
-          .modal-content-custom { padding: 18px !important; border-radius: 16px; }
+          .modal-backdrop-custom { padding: 12px; align-items: center; }
+          .modal-content-custom { padding: 18px !important; border-radius: 16px; max-height: 92dvh; }
         }
       `}</style>
     </div>

@@ -42,8 +42,8 @@ router.get("/home-overview", authMiddleware, async (req, res) => {
     });
     const userBatchName = currentUser?.batch?.name || null;
 
-    const totalMembers = await prisma.user.count({ where: { status: "approved" } });
-    const totalBusinesses = await prisma.business.count();
+    const totalMembers = await prisma.user.count({ where: { status: "approved", role: "businessman" } });
+    const totalBusinesses = await prisma.business.count({ where: { user: { status: "approved", role: "businessman" } } });
     const totalConnections = await prisma.connection.count({ where: { status: "Accepted" } });
 
     const userEventsCount = await prisma.event.count({
@@ -61,7 +61,7 @@ router.get("/home-overview", authMiddleware, async (req, res) => {
     });
 
     const newMembers = await prisma.user.findMany({
-      where: { status: "approved", id: { not: userId } }, orderBy: { createdAt: "desc" }, take: 3, include: { business: true }
+      where: { status: "approved", role: "businessman", id: { not: userId } }, orderBy: { createdAt: "desc" }, take: 3, include: { business: true }
     });
 
     const pendingConnections = await prisma.connection.findMany({
@@ -431,7 +431,7 @@ router.get("/network-data", authMiddleware, async (req, res) => {
     let suggestedUsers = [];
     if (currentUser.batchId) {
       suggestedUsers = await prisma.user.findMany({
-        where: { batchId: currentUser.batchId, status: "approved", id: { not: userId, notIn: acceptedConnections.map(c => c.senderId === userId ? c.receiverId : c.senderId) } },
+        where: { batchId: currentUser.batchId, status: "approved", role: "businessman", id: { not: userId, notIn: acceptedConnections.map(c => c.senderId === userId ? c.receiverId : c.senderId) } },
         include: { business: true }, take: 5
       });
     }
@@ -449,7 +449,7 @@ router.get("/search", authMiddleware, async (req, res) => {
     if (!query) return res.json({ users: [], posts: [] });
 
     const users = await prisma.user.findMany({
-      where: { OR: [{ fullName: { contains: query, mode: 'insensitive' } }, { business: { businessName: { contains: query, mode: 'insensitive' } } }], status: "approved", id: { not: req.user.id } },
+      where: { OR: [{ fullName: { contains: query, mode: 'insensitive' } }, { business: { businessName: { contains: query, mode: 'insensitive' } } }], status: "approved", role: "businessman", id: { not: req.user.id } },
       include: { business: true }, take: 5
     });
     const posts = await prisma.post.findMany({ where: { content: { contains: query, mode: 'insensitive' } }, include: { author: { include: { business: true } } }, take: 5 });
@@ -602,7 +602,7 @@ router.get("/batch-members", authMiddleware, async (req, res) => {
       const fallbackMembers = await prisma.user.findMany({ where: { status: "approved", role: "businessman", id: { not: req.user.id } }, include: { business: true } });
       return res.status(200).json(fallbackMembers);
     }
-    const batchMembers = await prisma.user.findMany({ where: { batchId: currentUser.batchId, status: "approved", id: { not: req.user.id } }, include: { business: true } });
+    const batchMembers = await prisma.user.findMany({ where: { batchId: currentUser.batchId, status: "approved", role: "businessman", id: { not: req.user.id } }, include: { business: true } });
     res.status(200).json(batchMembers);
   } catch (error) { res.status(500).json({ message: "Error fetching batch members" }); }
 });

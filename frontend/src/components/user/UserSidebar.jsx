@@ -16,7 +16,7 @@ import {
   Mail 
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
-import { API_BASE_URL } from '../../config/api';
+import logoImage from "../../assets/Logo.png";
 
 const sidebarStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -238,35 +238,8 @@ const sidebarStyles = `
 
 const UserSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [brandLogo, setBrandLogo] = useState(null);
   const [logoError, setLogoError] = useState(false);
   const navigate = useNavigate();
-
-  const getSafeImageUrl = (url) => {
-    if (!url || typeof url !== "string") return null;
-    const trimmed = url.trim();
-    if (trimmed.startsWith("http") || trimmed.startsWith("blob:") || trimmed.startsWith("data:image")) {
-      return trimmed;
-    }
-    return `${API_BASE_URL}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
-  };
-
-  useEffect(() => {
-    const fetchBrandLogo = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/brand-logo`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data?.profileImage) {
-          setBrandLogo(getSafeImageUrl(data.profileImage));
-          setLogoError(false);
-        }
-      } catch (err) {
-        console.error("Error fetching brand logo:", err);
-      }
-    };
-    fetchBrandLogo();
-  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -303,9 +276,9 @@ const UserSidebar = ({ isMobileOpen, setIsMobileOpen }) => {
           {!isCollapsed && (
             <div className="sidebar-brand-wrap">
               <div className="sidebar-logo-ring">
-                {brandLogo && !logoError ? (
+                {!logoError ? (
                   <img
-                    src={brandLogo}
+                    src={logoImage}
                     alt="GenFounders"
                     className="sidebar-brand-logo"
                     onError={() => setLogoError(true)}

@@ -984,7 +984,7 @@ const MeetingsEvents = () => {
         /* Modals */
         .image-upload-box { width: 100px; height: 100px; border-radius: 12px; background-size: cover; background-position: center; position: relative; overflow: hidden; border: 2px dashed #cbd5e1; }
         .upload-overlay { position: absolute; inset: 0; background: rgba(15,23,42,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
-        .modal-backdrop-custom { position: fixed; inset: 0; width: 100vw; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
+        .modal-backdrop-custom { position: fixed; inset: 0; width: 100%; height: 100dvh; background-color: rgba(15,23,42,0.5); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 1rem; overflow-y: auto; }
         .modal-content-custom { background: #fff; border-radius: 18px; border: 1px solid var(--ev-line); box-shadow: 0 24px 48px -12px rgba(15,23,42,0.28); width: 100%; max-height: 90dvh; overflow-y: auto; margin: auto; overscroll-behavior: contain; }
         .events-modal-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ev-ink); }
         .events-view-title { font-size: 17px; font-weight: 600; line-height: 1.35; }
@@ -993,7 +993,7 @@ const MeetingsEvents = () => {
         .reg-stat { padding: 12px 8px; }
 
         /* Motion: one quiet entrance, modal answers the click */
-        @keyframes evFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes evFade { from { opacity: 0; } to { opacity: 1; } }
         .animate-fade-in, .animate-slide-up, .animate-slide-down, .animate-row { animation: evFade .3s ease-out both; }
         .animate-modal { animation: evPop .22s cubic-bezier(0.16, 1, 0.3, 1) both; }
         @keyframes evPop { from { opacity: 0; transform: scale(0.97) translateY(8px); } to { opacity: 1; transform: none; } }

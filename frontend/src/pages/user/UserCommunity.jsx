@@ -640,7 +640,7 @@ const styles = `
     flex-shrink: 0;
   }
   .post-quill-wrap .ql-container { min-height: 130px; }
-  .post-quill-wrap .ql-editor { min-height: 130px; max-height: 220px; overflow-y: auto; }
+  .post-quill-wrap .ql-editor { min-height: 120px; }
 
   .modal-close-btn {
     background: #f1f5f9;
@@ -924,7 +924,7 @@ const styles = `
       font-size: 12.5px;
     }
     .modal-backdrop-custom { padding: 8px !important; align-items: flex-end !important; }
-    .post-drawer-modal { height: auto !important; max-height: 90dvh !important; border-radius: 18px !important; }
+    .post-drawer-modal { height: auto !important; max-height: 88dvh !important; border-radius: 18px !important; }
     .modal-header-bar { padding: 14px 16px; }
     .modal-footer-bar { padding: 12px 16px; }
   }
@@ -1593,7 +1593,7 @@ const UserCommunity = () => {
                 <button onClick={() => setIsPostModalOpen(false)} className="modal-close-btn"><X size={18} /></button>
               </div>
               
-              <div style={{ padding: "18px 20px", flex: 1, minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", display: "flex", flexDirection: "column", gap: "16px" }}>
+              <div style={{ padding: "18px 20px", flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", touchAction: "pan-y", WebkitOverflowScrolling: "touch", display: "flex", flexDirection: "column", gap: "16px" }}>
                 {/* Post Type Selector */}
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
                   <span style={{ fontSize: "12.5px", fontWeight: "700", color: "#94a3b8" }}>Post Type:</span>

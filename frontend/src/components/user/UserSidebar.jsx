@@ -33,8 +33,21 @@ const sidebarStyles = `
     background: linear-gradient(180deg, #0f172a 0%, #111827 100%) !important;
     border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
     position: relative;
-    transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 200;
+    transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     overflow: visible;
+  }
+
+  @media (max-width: 768px) {
+    .user-sidebar {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+      z-index: 1050 !important;
+    }
   }
 
   /* Header & Brand */

@@ -571,6 +571,7 @@ const getDashboardStats = async (req, res) => {
 };
 
 // 10. Banner APIs
+// 10. Banner APIs
 const uploadBanner = async (req, res) => {
   try {
     const { membersCount, startupsCount, collabsCount, eventsCount } = req.body;
@@ -578,8 +579,18 @@ const uploadBanner = async (req, res) => {
     let imageUrl = null;
     if (req.file) {
       imageUrl = `/uploads/${req.file.filename}`;
-    } else if (req.body.imageUrl) {
+    } else if (req.body.imageUrl && !req.body.imageUrl.startsWith('blob:')) {
       imageUrl = req.body.imageUrl;
+    } else {
+      const existingBanner = await prisma.banner.findFirst({
+        where: { isActive: true },
+        orderBy: { createdAt: 'desc' },
+      });
+      imageUrl = existingBanner?.imageUrl || '';
+    }
+
+    if (!imageUrl) {
+      return res.status(400).json({ error: 'Please select a banner image to upload.' });
     }
 
     await prisma.banner.updateMany({
@@ -590,17 +601,17 @@ const uploadBanner = async (req, res) => {
     const newBanner = await prisma.banner.create({
       data: {
         imageUrl,
-        membersCount: membersCount || '0',
-        startupsCount: startupsCount || '0',
-        collabsCount: collabsCount || '0',
-        eventsCount: eventsCount || '0',
+        membersCount: String(membersCount || '0'),
+        startupsCount: String(startupsCount || '0'),
+        collabsCount: String(collabsCount || '0'),
+        eventsCount: String(eventsCount || '0'),
         isActive: true,
       },
     });
     res.status(201).json(newBanner);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: 'Error uploading banner' });
+    console.error('Upload Banner Error:', error);
+    res.status(500).json({ error: error.message || 'Error uploading banner' });
   }
 };
 

@@ -18,11 +18,11 @@ import logoImage from '../assets/Logo.png';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE_URL } from '../config/api';
 
-const JoinModal = ({ isOpen, onClose, defaultMode = 'login' }) => {
+const JoinModal = ({ isOpen, onClose, defaultMode = 'register' }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [isLogin, setIsLogin] = useState(defaultMode !== 'register');
+  const [isLogin, setIsLogin] = useState(defaultMode === 'login');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -47,7 +47,7 @@ const JoinModal = ({ isOpen, onClose, defaultMode = 'login' }) => {
   });
 
   useEffect(() => {
-    setIsLogin(defaultMode !== 'register');
+    setIsLogin(defaultMode === 'login');
   }, [defaultMode]);
 
   // URL-la ?ref= / ?sender= irundha referrer ID & Name eduthukkurom

@@ -191,6 +191,15 @@ const Settings = () => {
         method: 'POST',
         body: formData,
       });
+
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { error: 'Server error while uploading banner' };
+      }
+
       if (res.ok) {
         setMessage({ type: 'success', text: 'Banner updated successfully' });
         setIsEditingBanner(false);
@@ -208,9 +217,12 @@ const Settings = () => {
         setCurrentBanner(newData);
 
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      } else {
+        setMessage({ type: 'danger', text: data.error || 'Failed to upload banner' });
       }
     } catch (error) {
       console.error(error);
+      setMessage({ type: 'danger', text: error.message || 'Error uploading banner' });
     }
   };
 
@@ -496,37 +508,10 @@ const Settings = () => {
                   </div>
                 </div>
 
-                <div className="gf-row">
-                  <div className="gf-row-label">
-                    <div className="gf-label-title">Community Metrics</div>
-                    <div className="gf-label-desc">Highlighted counters below banner</div>
-                  </div>
-                  <div className="gf-row-control">
-                    <div className="gf-stats-strip">
-                      <div className="gf-stat-item">
-                        <span className="gf-stat-val">{currentBanner.membersCount || '0'}</span>
-                        <span className="gf-stat-key">Members</span>
-                      </div>
-                      <div className="gf-stat-item">
-                        <span className="gf-stat-val">{currentBanner.startupsCount || '0'}</span>
-                        <span className="gf-stat-key">Startups</span>
-                      </div>
-                      <div className="gf-stat-item">
-                        <span className="gf-stat-val">{currentBanner.collabsCount || '0'}</span>
-                        <span className="gf-stat-key">Collabs</span>
-                      </div>
-                      <div className="gf-stat-item">
-                        <span className="gf-stat-val">{currentBanner.eventsCount || '0'}</span>
-                        <span className="gf-stat-key">Events</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
                 <div className="gf-footer">
                   <button type="button" onClick={startEditing} className="gf-btn-primary">
                     <Edit3 size={14} />
-                    <span>Edit Banner & Stats</span>
+                    <span>Edit Banner</span>
                   </button>
                 </div>
               </>
@@ -557,61 +542,6 @@ const Settings = () => {
                     </label>
                   </div>
                 </div>
-
-                {/* <div className="gf-row">
-                  <div className="gf-row-label">
-                    <div className="gf-label-title">Stats Counters</div>
-                    <div className="gf-label-desc">Numbers displayed on public banner</div>
-                  </div>
-                  <div className="gf-row-control">
-                    <div className="row g-2">
-                      <div className="col-6 col-sm-3">
-                        <label className="gf-mini-label">Members</label>
-                        <input
-                          type="text"
-                          name="membersCount"
-                          className="gf-input"
-                          value={bannerData.membersCount}
-                          onChange={handleBannerChange}
-                          placeholder="2,480+"
-                        />
-                      </div>
-                      <div className="col-6 col-sm-3">
-                        <label className="gf-mini-label">Startups</label>
-                        <input
-                          type="text"
-                          name="startupsCount"
-                          className="gf-input"
-                          value={bannerData.startupsCount}
-                          onChange={handleBannerChange}
-                          placeholder="420+"
-                        />
-                      </div>
-                      <div className="col-6 col-sm-3">
-                        <label className="gf-mini-label">Collabs</label>
-                        <input
-                          type="text"
-                          name="collabsCount"
-                          className="gf-input"
-                          value={bannerData.collabsCount}
-                          onChange={handleBannerChange}
-                          placeholder="870+"
-                        />
-                      </div>
-                      <div className="col-6 col-sm-3">
-                        <label className="gf-mini-label">Events</label>
-                        <input
-                          type="text"
-                          name="eventsCount"
-                          className="gf-input"
-                          value={bannerData.eventsCount}
-                          onChange={handleBannerChange}
-                          placeholder="120+"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div> */}
 
                 <div className="gf-footer">
                   {currentBanner && (

@@ -71,7 +71,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // Max 5MB
+  limits: { fileSize: 15 * 1024 * 1024 }, // Max 15MB
   fileFilter: (req, file, cb) => {
     if (allowedMimeTypes.has(file.mimetype)) {
       cb(null, true);

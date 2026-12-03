@@ -16,10 +16,18 @@ const app = express();
 app.set('trust proxy', 1);
 const server = http.createServer(app);
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const envOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    ...envOrigins,
+  ])
+);
 
 const io = new Server(server, {
   cors: {

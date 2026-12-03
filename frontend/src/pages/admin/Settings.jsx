@@ -1,27 +1,62 @@
 import React, { useState, useEffect } from 'react';
-import { User, Lock, Camera, CheckCircle, AlertCircle, Eye, EyeOff, Settings as SettingsIcon, Image as ImageIcon, Edit } from 'lucide-react';
+import {
+  User,
+  Lock,
+  Camera,
+  CheckCircle,
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Image as ImageIcon,
+  Edit3,
+  Link2,
+  Copy,
+  Check,
+  ExternalLink,
+  ShieldCheck,
+} from 'lucide-react';
 import { API_BASE_URL } from '../../config/api';
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const [message, setMessage] = useState({ type: '', text: '' });
-  
+
   const [profileData, setProfileData] = useState({ email: '', profileImage: '' });
-  const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [showPassword, setShowPassword] = useState({ current: false, new: false, confirm: false });
-  
-  // 🚨 Banner State
-  const [bannerData, setBannerData] = useState({ 
-    imageUrl: '', membersCount: '', startupsCount: '', collabsCount: '', eventsCount: '' 
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showPassword, setShowPassword] = useState({
+    current: false,
+    new: false,
+    confirm: false,
+  });
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const registerLink = `${window.location.origin}/register`;
+
+  const handleCopyRegisterLink = () => {
+    navigator.clipboard.writeText(registerLink);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  // Banner State
+  const [bannerData, setBannerData] = useState({
+    imageUrl: '',
+    membersCount: '',
+    startupsCount: '',
+    collabsCount: '',
+    eventsCount: '',
   });
   const [currentBanner, setCurrentBanner] = useState(null);
   const [isEditingBanner, setIsEditingBanner] = useState(false);
 
-  // 🌟 File States (Actual File objects)
+  // File States
   const [profileFile, setProfileFile] = useState(null);
   const [bannerFile, setBannerFile] = useState(null);
 
-  // 🌟 Safe Image URL Helper
   const getSafeImageUrl = (url) => {
     if (!url) return 'https://via.placeholder.com/150';
     if (url.startsWith('http') || url.startsWith('blob')) return url;
@@ -34,7 +69,9 @@ const Settings = () => {
         const res = await fetch(`${API_BASE_URL}/api/admin/profile`);
         const data = await res.json();
         if (data) setProfileData({ email: data.email, profileImage: data.profileImage });
-      } catch (error) { console.error(error); }
+      } catch (error) {
+        console.error(error);
+      }
     };
 
     const fetchBanner = async () => {
@@ -42,32 +79,35 @@ const Settings = () => {
         const res = await fetch(`${API_BASE_URL}/api/admin/banner`);
         const data = await res.json();
         if (data) setCurrentBanner(data);
-      } catch (error) { console.error(error); }
+      } catch (error) {
+        console.error(error);
+      }
     };
 
     fetchProfile();
     fetchBanner();
   }, []);
 
-  const handleProfileChange = (e) => setProfileData({ ...profileData, [e.target.name]: e.target.value });
-  const handlePasswordChange = (e) => setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
-  const handleBannerChange = (e) => setBannerData({ ...bannerData, [e.target.name]: e.target.value });
+  const handleProfileChange = (e) =>
+    setProfileData({ ...profileData, [e.target.name]: e.target.value });
+  const handlePasswordChange = (e) =>
+    setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
+  const handleBannerChange = (e) =>
+    setBannerData({ ...bannerData, [e.target.name]: e.target.value });
 
-  // 🌟 Profile Image Upload (File ready pannrom)
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       setProfileFile(file);
-      setProfileData({ ...profileData, profileImage: URL.createObjectURL(file) }); // Preview
+      setProfileData({ ...profileData, profileImage: URL.createObjectURL(file) });
     }
   };
 
-  // 🌟 Banner Image Upload (File ready pannrom)
   const handleBannerUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       setBannerFile(file);
-      setBannerData(prev => ({ ...prev, imageUrl: URL.createObjectURL(file) })); // Preview
+      setBannerData((prev) => ({ ...prev, imageUrl: URL.createObjectURL(file) }));
     }
   };
 
@@ -77,12 +117,11 @@ const Settings = () => {
       membersCount: currentBanner.membersCount,
       startupsCount: currentBanner.startupsCount,
       collabsCount: currentBanner.collabsCount,
-      eventsCount: currentBanner.eventsCount
+      eventsCount: currentBanner.eventsCount,
     });
     setIsEditingBanner(true);
   };
 
-  // 🌟 Submit Profile with FormData
   const submitProfile = async (e) => {
     e.preventDefault();
     try {
@@ -92,41 +131,47 @@ const Settings = () => {
 
       const res = await fetch(`${API_BASE_URL}/api/admin/profile`, {
         method: 'PUT',
-        body: formData 
+        body: formData,
       });
       if (res.ok) {
-        setMessage({ type: 'success', text: 'Profile updated successfully!' });
+        setMessage({ type: 'success', text: 'Profile updated successfully' });
         setProfileFile(null);
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       }
-    } catch (error) { console.error(error); }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const submitPassword = async (e) => {
     e.preventDefault();
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      setMessage({ type: 'danger', text: 'New passwords do not match!' });
+      setMessage({ type: 'danger', text: 'New passwords do not match' });
       return;
     }
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/change-password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword })
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword,
+        }),
       });
       const data = await res.json();
-      
+
       if (res.ok) {
-        setMessage({ type: 'success', text: 'Password changed successfully!' });
+        setMessage({ type: 'success', text: 'Password updated successfully' });
         setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       } else {
         setMessage({ type: 'danger', text: data.error || 'Failed to change password' });
       }
-    } catch (error) { console.error(error); }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  // 🌟 Submit Banner with FormData
   const submitBanner = async (e) => {
     e.preventDefault();
     try {
@@ -135,495 +180,833 @@ const Settings = () => {
       formData.append('startupsCount', bannerData.startupsCount);
       formData.append('collabsCount', bannerData.collabsCount);
       formData.append('eventsCount', bannerData.eventsCount);
-      
+
       if (bannerFile) {
         formData.append('image', bannerFile);
       } else if (bannerData.imageUrl && bannerData.imageUrl.startsWith('http')) {
-        formData.append('imageUrl', bannerData.imageUrl); 
+        formData.append('imageUrl', bannerData.imageUrl);
       }
 
       const res = await fetch(`${API_BASE_URL}/api/admin/banner`, {
         method: 'POST',
-        body: formData 
+        body: formData,
       });
       if (res.ok) {
-        setMessage({ type: 'success', text: 'Banner saved successfully!' });
+        setMessage({ type: 'success', text: 'Banner updated successfully' });
         setIsEditingBanner(false);
         setBannerFile(null);
-        setBannerData({ imageUrl: '', membersCount: '', startupsCount: '', collabsCount: '', eventsCount: '' });
-        
+        setBannerData({
+          imageUrl: '',
+          membersCount: '',
+          startupsCount: '',
+          collabsCount: '',
+          eventsCount: '',
+        });
+
         const newRes = await fetch(`${API_BASE_URL}/api/admin/banner`);
         const newData = await newRes.json();
         setCurrentBanner(newData);
 
         setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       }
-    } catch (error) { console.error(error); }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
-    <div className="animate-fade-in settings-mgmt-wrapper">
+    <div className="gf-settings-root">
+      {/* Toast Notification */}
       {message.text && (
-        <div className={`alert alert-${message.type} border-0 shadow-sm rounded-3 mb-3 d-flex align-items-center gap-2`}>
-          {message.type === 'success' ? <CheckCircle size={18}/> : <AlertCircle size={18}/>} {message.text}
+        <div className={`gf-toast gf-toast-${message.type}`}>
+          {message.type === 'success' ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+          <span>{message.text}</span>
         </div>
       )}
 
-      {/* Header */}
-      <div className="settings-header-card d-flex align-items-center gap-3 mb-3 mb-md-4">
-        <span className="settings-header-icon">
-          <SettingsIcon size={20} />
-        </span>
-        <div>
-          <h2 className="settings-page-title fw-bold mb-1 text-dark">Settings</h2>
-          <p className="settings-subtitle text-muted mb-0">Manage your admin profile and account security.</p>
+      {/* Compact Top Bar + Tabs */}
+      <div className="gf-topbar">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3">
+          <div>
+            <h1 className="gf-title">Settings</h1>
+            <p className="gf-subtitle">Manage admin credentials, registration link, and homepage banner</p>
+          </div>
+          <span className="gf-status-pill">
+            <span className="gf-dot"></span> Admin Active
+          </span>
+        </div>
+
+        {/* Clean Underline Tabs */}
+        <div className="gf-tabs" role="tablist">
+          <button
+            type="button"
+            className={`gf-tab ${activeTab === 'profile' ? 'active' : ''}`}
+            onClick={() => setActiveTab('profile')}
+          >
+            <User size={15} />
+            <span>Profile & Link</span>
+          </button>
+          <button
+            type="button"
+            className={`gf-tab ${activeTab === 'password' ? 'active' : ''}`}
+            onClick={() => setActiveTab('password')}
+          >
+            <Lock size={15} />
+            <span>Security</span>
+          </button>
+          <button
+            type="button"
+            className={`gf-tab ${activeTab === 'banner' ? 'active' : ''}`}
+            onClick={() => setActiveTab('banner')}
+          >
+            <ImageIcon size={15} />
+            <span>Homepage Banner</span>
+          </button>
         </div>
       </div>
 
-      <div className="row g-3 g-md-4">
-        {/* Sidebar Tabs */}
-        <div className="col-12 col-lg-3">
-          <div className="settings-nav-card bg-white rounded-4 shadow-sm border d-flex flex-row flex-lg-column gap-2 overflow-auto">
-            <button
-              type="button"
-              className={`btn text-start rounded-3 fw-semibold d-flex align-items-center gap-2.5 settings-nav-btn ${activeTab === 'profile' ? 'btn-danger text-white settings-nav-active' : 'btn-light text-muted'}`}
-              onClick={() => setActiveTab('profile')}
-            >
-              <User size={17} className="flex-shrink-0" /> <span>Admin Profile</span>
-            </button>
-            <button
-              type="button"
-              className={`btn text-start rounded-3 fw-semibold d-flex align-items-center gap-2.5 settings-nav-btn ${activeTab === 'password' ? 'btn-danger text-white settings-nav-active' : 'btn-light text-muted'}`}
-              onClick={() => setActiveTab('password')}
-            >
-              <Lock size={17} className="flex-shrink-0" /> <span>Change Password</span>
-            </button>
-            <button
-              type="button"
-              className={`btn text-start rounded-3 fw-semibold d-flex align-items-center gap-2.5 settings-nav-btn ${activeTab === 'banner' ? 'btn-danger text-white settings-nav-active' : 'btn-light text-muted'}`}
-              onClick={() => setActiveTab('banner')}
-            >
-              <ImageIcon size={17} className="flex-shrink-0" /> <span>Upload Banner</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Content Area */}
-        <div className="col-12 col-lg-9">
-          
-          {/* PROFILE TAB */}
-          {activeTab === 'profile' && (
-            <div className="bg-white rounded-4 shadow-sm border settings-content-card animate-fade-in">
-              <div className="d-flex justify-content-between align-items-center mb-3 mb-md-4 pb-2.5 border-bottom">
-                <div className="d-flex align-items-center gap-2">
-                  <User size={19} className="text-danger" />
-                  <h5 className="settings-section-title fw-bold mb-0">Admin Profile</h5>
-                </div>
-                <span className="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1.5" style={{ fontSize: '12px' }}>
-                  <span className="bg-success rounded-circle" style={{width:'7px', height:'7px'}}></span> Active
-                </span>
+      {/* Main Content Container */}
+      <div className="gf-body">
+        {/* ================= PROFILE & REGISTRATION LINK ================= */}
+        {activeTab === 'profile' && (
+          <form onSubmit={submitProfile} className="gf-fade">
+            {/* Row 1: Avatar */}
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <div className="gf-label-title">Profile Photo</div>
+                <div className="gf-label-desc">Displayed in the admin header</div>
               </div>
-
-              <form onSubmit={submitProfile}>
-                <div className="row g-3 g-md-4 align-items-center">
-                  <div className="col-12 col-md-4 text-center border-end-md">
-                    <div className="position-relative d-inline-block profile-avatar-wrap">
-                      <div className="profile-img-preview rounded-circle mx-auto" style={{ backgroundImage: `url(${getSafeImageUrl(profileData.profileImage)})` }}></div>
-                      <label htmlFor="profile-pic" className="camera-btn position-absolute bottom-0 end-0 bg-white rounded-circle shadow-sm border p-2 cursor-pointer">
-                        <Camera size={16} className="text-dark" />
-                        <input type="file" id="profile-pic" accept="image/*" onChange={handleImageUpload} hidden />
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="col-12 col-md-8">
-                    <div className="mb-3 mb-md-4">
-                      <label className="form-label fw-semibold" style={{ fontSize: '13px' }}>Email Address *</label>
-                      <input type="email" name="email" className="form-control custom-input" value={profileData.email || ''} onChange={handleProfileChange} required />
-                    </div>
-                    <div className="text-end">
-                      <button type="submit" className="btn btn-danger px-4 py-2 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 btn-animate settings-submit-btn">
-                        <User size={16}/> Update Profile
-                      </button>
-                    </div>
+              <div className="gf-row-control">
+                <div className="d-flex align-items-center gap-3">
+                  <div
+                    className="gf-avatar"
+                    style={{ backgroundImage: `url(${getSafeImageUrl(profileData.profileImage)})` }}
+                  />
+                  <div>
+                    <label htmlFor="profile-pic" className="gf-btn-outline">
+                      <Camera size={14} />
+                      <span>Change Photo</span>
+                      <input
+                        type="file"
+                        id="profile-pic"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        hidden
+                      />
+                    </label>
+                    <div className="gf-hint mt-1">JPG, PNG or WebP (max 2MB)</div>
                   </div>
                 </div>
-              </form>
-            </div>
-          )}
-
-          {/* PASSWORD TAB */}
-          {activeTab === 'password' && (
-            <div className="bg-white rounded-4 shadow-sm border settings-content-card animate-fade-in">
-              <div className="d-flex align-items-center gap-2 mb-3 mb-md-4 pb-2.5 border-bottom">
-                <Lock size={19} className="text-danger" />
-                <h5 className="settings-section-title fw-bold mb-0">Change Password</h5>
               </div>
-
-              <form onSubmit={submitPassword}>
-                <div className="row g-3 g-md-4">
-                  <div className="col-12 col-md-4 d-flex justify-content-center align-items-center">
-                    <div className="password-shield-bg p-3 p-md-4 rounded-4 text-center w-100 hover-lift">
-                      <Lock size={44} className="text-danger mb-2" />
-                      <h6 className="fw-bold text-danger mb-0" style={{ fontSize: '14px' }}>Keep your account secure</h6>
-                    </div>
-                  </div>
-
-                  <div className="col-12 col-md-8">
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '13px' }}>Current Password *</label>
-                      <div className="position-relative">
-                        <input type={showPassword.current ? 'text' : 'password'} name="currentPassword" className="form-control custom-input pe-5" value={passwordData.currentPassword} onChange={handlePasswordChange} required />
-                        <button type="button" className="eye-btn" onClick={() => setShowPassword({...showPassword, current: !showPassword.current})}>
-                          {showPassword.current ? <EyeOff size={17}/> : <Eye size={17}/>}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '13px' }}>New Password *</label>
-                      <div className="position-relative">
-                        <input type={showPassword.new ? 'text' : 'password'} name="newPassword" className="form-control custom-input pe-5" value={passwordData.newPassword} onChange={handlePasswordChange} required />
-                        <button type="button" className="eye-btn" onClick={() => setShowPassword({...showPassword, new: !showPassword.new})}>
-                          {showPassword.new ? <EyeOff size={17}/> : <Eye size={17}/>}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '13px' }}>Confirm New Password *</label>
-                      <div className="position-relative">
-                        <input type={showPassword.confirm ? 'text' : 'password'} name="confirmPassword" className="form-control custom-input pe-5" value={passwordData.confirmPassword} onChange={handlePasswordChange} required />
-                        <button type="button" className="eye-btn" onClick={() => setShowPassword({...showPassword, confirm: !showPassword.confirm})}>
-                          {showPassword.confirm ? <EyeOff size={17}/> : <Eye size={17}/>}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="bg-danger bg-opacity-10 p-3 rounded-4 mb-3 border border-danger border-opacity-25">
-                      <h6 className="fw-bold text-danger mb-2 d-flex align-items-center gap-2" style={{ fontSize: '13px' }}><CheckCircle size={15}/> Password Requirements</h6>
-                      <ul className="list-unstyled mb-0 text-muted" style={{lineHeight: '1.75', fontSize: '12.5px'}}>
-                        <li><CheckCircle size={12} className="text-danger me-1.5"/> Minimum 8 characters</li>
-                        <li><CheckCircle size={12} className="text-danger me-1.5"/> One uppercase letter</li>
-                        <li><CheckCircle size={12} className="text-danger me-1.5"/> One lowercase letter</li>
-                        <li><CheckCircle size={12} className="text-danger me-1.5"/> One number</li>
-                        <li><CheckCircle size={12} className="text-danger me-1.5"/> One special character</li>
-                      </ul>
-                    </div>
-
-                    <div className="text-end">
-                      <button type="submit" className="btn btn-danger px-4 py-2 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 btn-animate settings-submit-btn">
-                        <Lock size={16}/> Update Password
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </form>
             </div>
-          )}
 
-          {/* BANNER TAB */}
-          {activeTab === 'banner' && (
-            <div className="bg-white rounded-4 shadow-sm border settings-content-card animate-fade-in">
-              <div className="d-flex justify-content-between align-items-center mb-3 mb-md-4 pb-2.5 border-bottom">
-                <div className="d-flex align-items-center gap-2">
-                  <ImageIcon size={19} className="text-danger" />
-                  <h5 className="settings-section-title fw-bold mb-0">Dashboard Banner</h5>
+            {/* Row 2: Admin Email */}
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <label htmlFor="admin-email" className="gf-label-title">
+                  Admin Email
+                </label>
+                <div className="gf-label-desc">Used for login and system alerts</div>
+              </div>
+              <div className="gf-row-control">
+                <input
+                  id="admin-email"
+                  type="email"
+                  name="email"
+                  className="gf-input"
+                  value={profileData.email || ''}
+                  onChange={handleProfileChange}
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Row 3: Direct Public Registration Link */}
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <div className="gf-label-title d-flex align-items-center gap-1">
+                  <Link2 size={14} className="text-danger" />
+                  <span>Direct Registration Link</span>
                 </div>
-                {currentBanner && !isEditingBanner && (
-                  <button type="button" onClick={startEditing} className="btn btn-sm btn-outline-dark rounded-pill px-3 py-1.5 fw-semibold btn-animate" style={{ fontSize: '12.5px' }}>
-                    <Edit size={13} className="me-1"/> Edit Banner
+                <div className="gf-label-desc">Share on WhatsApp or social media for direct signups</div>
+              </div>
+              <div className="gf-row-control">
+                <div className="gf-link-bar">
+                  <input
+                    type="text"
+                    className="gf-link-input"
+                    value={registerLink}
+                    readOnly
+                    onClick={(e) => e.target.select()}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyRegisterLink}
+                    className={`gf-btn-copy ${copiedLink ? 'copied' : ''}`}
+                  >
+                    {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{copiedLink ? 'Copied' : 'Copy'}</span>
                   </button>
-                )}
+                  <a
+                    href={registerLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="gf-btn-icon"
+                    title="Open registration page"
+                  >
+                    <ExternalLink size={14} />
+                  </a>
+                </div>
               </div>
+            </div>
 
-              {!isEditingBanner && currentBanner ? (
-                <div className="p-3 bg-light rounded-4 border">
-                  <div className="banner-preview mx-auto mb-3 hover-lift" style={{ backgroundImage: `url(${getSafeImageUrl(currentBanner.imageUrl)})` }}></div>
-                  <div className="row g-2 justify-content-center text-center">
-                    <div className="col-6 col-sm-3">
-                      <div className="bg-white px-2.5 py-2 rounded-3 shadow-sm border hover-lift">
-                        <h6 className="fw-bold mb-0" style={{ fontSize: '15px' }}>{currentBanner.membersCount || '0'}</h6>
-                        <small className="text-muted" style={{fontSize:'11px'}}>Members</small>
+            {/* Action Footer */}
+            <div className="gf-footer">
+              <button type="submit" className="gf-btn-primary">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* ================= SECURITY / PASSWORD ================= */}
+        {activeTab === 'password' && (
+          <form onSubmit={submitPassword} className="gf-fade">
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <label htmlFor="curr-pass" className="gf-label-title">
+                  Current Password
+                </label>
+                <div className="gf-label-desc">Enter your existing password</div>
+              </div>
+              <div className="gf-row-control">
+                <div className="gf-input-wrap">
+                  <input
+                    id="curr-pass"
+                    type={showPassword.current ? 'text' : 'password'}
+                    name="currentPassword"
+                    className="gf-input pe-5"
+                    value={passwordData.currentPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="gf-eye"
+                    onClick={() =>
+                      setShowPassword({ ...showPassword, current: !showPassword.current })
+                    }
+                  >
+                    {showPassword.current ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <label htmlFor="new-pass" className="gf-label-title">
+                  New Password
+                </label>
+                <div className="gf-label-desc">Min 8 chars with uppercase, number & symbol</div>
+              </div>
+              <div className="gf-row-control">
+                <div className="gf-input-wrap">
+                  <input
+                    id="new-pass"
+                    type={showPassword.new ? 'text' : 'password'}
+                    name="newPassword"
+                    className="gf-input pe-5"
+                    value={passwordData.newPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="gf-eye"
+                    onClick={() => setShowPassword({ ...showPassword, new: !showPassword.new })}
+                  >
+                    {showPassword.new ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="gf-row">
+              <div className="gf-row-label">
+                <label htmlFor="conf-pass" className="gf-label-title">
+                  Confirm Password
+                </label>
+                <div className="gf-label-desc">Re-enter new password to verify</div>
+              </div>
+              <div className="gf-row-control">
+                <div className="gf-input-wrap">
+                  <input
+                    id="conf-pass"
+                    type={showPassword.confirm ? 'text' : 'password'}
+                    name="confirmPassword"
+                    className="gf-input pe-5"
+                    value={passwordData.confirmPassword}
+                    onChange={handlePasswordChange}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="gf-eye"
+                    onClick={() =>
+                      setShowPassword({ ...showPassword, confirm: !showPassword.confirm })
+                    }
+                  >
+                    {showPassword.confirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                <div className="gf-security-note mt-2">
+                  <ShieldCheck size={14} className="text-danger flex-shrink-0" />
+                  <span>Use 8+ characters mixing uppercase, lowercase, numbers & symbols.</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="gf-footer">
+              <button type="submit" className="gf-btn-primary">
+                Update Password
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* ================= HOMEPAGE BANNER ================= */}
+        {activeTab === 'banner' && (
+          <div className="gf-fade">
+            {!isEditingBanner && currentBanner ? (
+              <>
+                <div className="gf-row">
+                  <div className="gf-row-label">
+                    <div className="gf-label-title">Active Banner</div>
+                    <div className="gf-label-desc">Live hero banner shown on landing page</div>
+                  </div>
+                  <div className="gf-row-control">
+                    <div
+                      className="gf-banner-box"
+                      style={{
+                        backgroundImage: `url(${getSafeImageUrl(currentBanner.imageUrl)})`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="gf-row">
+                  <div className="gf-row-label">
+                    <div className="gf-label-title">Community Metrics</div>
+                    <div className="gf-label-desc">Highlighted counters below banner</div>
+                  </div>
+                  <div className="gf-row-control">
+                    <div className="gf-stats-strip">
+                      <div className="gf-stat-item">
+                        <span className="gf-stat-val">{currentBanner.membersCount || '0'}</span>
+                        <span className="gf-stat-key">Members</span>
                       </div>
-                    </div>
-                    <div className="col-6 col-sm-3">
-                      <div className="bg-white px-2.5 py-2 rounded-3 shadow-sm border hover-lift">
-                        <h6 className="fw-bold mb-0" style={{ fontSize: '15px' }}>{currentBanner.startupsCount || '0'}</h6>
-                        <small className="text-muted" style={{fontSize:'11px'}}>Startups</small>
+                      <div className="gf-stat-item">
+                        <span className="gf-stat-val">{currentBanner.startupsCount || '0'}</span>
+                        <span className="gf-stat-key">Startups</span>
                       </div>
-                    </div>
-                    <div className="col-6 col-sm-3">
-                      <div className="bg-white px-2.5 py-2 rounded-3 shadow-sm border hover-lift">
-                        <h6 className="fw-bold mb-0" style={{ fontSize: '15px' }}>{currentBanner.collabsCount || '0'}</h6>
-                        <small className="text-muted" style={{fontSize:'11px'}}>Collabs</small>
+                      <div className="gf-stat-item">
+                        <span className="gf-stat-val">{currentBanner.collabsCount || '0'}</span>
+                        <span className="gf-stat-key">Collabs</span>
                       </div>
-                    </div>
-                    <div className="col-6 col-sm-3">
-                      <div className="bg-white px-2.5 py-2 rounded-3 shadow-sm border hover-lift">
-                        <h6 className="fw-bold mb-0" style={{ fontSize: '15px' }}>{currentBanner.eventsCount || '0'}</h6>
-                        <small className="text-muted" style={{fontSize:'11px'}}>Events</small>
+                      <div className="gf-stat-item">
+                        <span className="gf-stat-val">{currentBanner.eventsCount || '0'}</span>
+                        <span className="gf-stat-key">Events</span>
                       </div>
                     </div>
                   </div>
                 </div>
-              ) : (
-                <form onSubmit={submitBanner}>
-                  <div className="text-center mb-3 mb-md-4">
-                    <div className="banner-preview mx-auto mb-3" style={{ backgroundImage: `url(${getSafeImageUrl(bannerData.imageUrl)})` }}></div>
-                    <label htmlFor="banner-file" className="btn btn-outline-secondary rounded-3 fw-semibold px-4 py-1.5 btn-animate" style={{ fontSize: '13px', cursor: 'pointer' }}>
-                      <Camera size={14} className="me-1.5"/> Change Image
-                      <input type="file" id="banner-file" accept="image/*" onChange={handleBannerUpload} hidden />
+
+                <div className="gf-footer">
+                  <button type="button" onClick={startEditing} className="gf-btn-primary">
+                    <Edit3 size={14} />
+                    <span>Edit Banner & Stats</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={submitBanner}>
+                <div className="gf-row">
+                  <div className="gf-row-label">
+                    <div className="gf-label-title">Banner Artwork</div>
+                    <div className="gf-label-desc">Recommended 1600×500px landscape</div>
+                  </div>
+                  <div className="gf-row-control">
+                    <div
+                      className="gf-banner-box mb-2"
+                      style={{
+                        backgroundImage: `url(${getSafeImageUrl(bannerData.imageUrl)})`,
+                      }}
+                    />
+                    <label htmlFor="banner-file" className="gf-btn-outline">
+                      <Camera size={14} />
+                      <span>Upload Image</span>
+                      <input
+                        type="file"
+                        id="banner-file"
+                        accept="image/*"
+                        onChange={handleBannerUpload}
+                        hidden
+                      />
                     </label>
                   </div>
+                </div>
 
-                  <div className="row g-2.5 g-md-3 mb-3 mb-md-4">
-                    <div className="col-6 col-md-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '12.5px' }}>Members Count</label>
-                      <input type="text" name="membersCount" className="form-control custom-input" value={bannerData.membersCount} onChange={handleBannerChange} placeholder="e.g. 2,480+" />
-                    </div>
-                    <div className="col-6 col-md-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '12.5px' }}>Startups Count</label>
-                      <input type="text" name="startupsCount" className="form-control custom-input" value={bannerData.startupsCount} onChange={handleBannerChange} placeholder="e.g. 420+" />
-                    </div>
-                    <div className="col-6 col-md-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '12.5px' }}>Collaborations</label>
-                      <input type="text" name="collabsCount" className="form-control custom-input" value={bannerData.collabsCount} onChange={handleBannerChange} placeholder="e.g. 870+" />
-                    </div>
-                    <div className="col-6 col-md-3">
-                      <label className="form-label fw-semibold" style={{ fontSize: '12.5px' }}>Events Count</label>
-                      <input type="text" name="eventsCount" className="form-control custom-input" value={bannerData.eventsCount} onChange={handleBannerChange} placeholder="e.g. 120+" />
+                {/* <div className="gf-row">
+                  <div className="gf-row-label">
+                    <div className="gf-label-title">Stats Counters</div>
+                    <div className="gf-label-desc">Numbers displayed on public banner</div>
+                  </div>
+                  <div className="gf-row-control">
+                    <div className="row g-2">
+                      <div className="col-6 col-sm-3">
+                        <label className="gf-mini-label">Members</label>
+                        <input
+                          type="text"
+                          name="membersCount"
+                          className="gf-input"
+                          value={bannerData.membersCount}
+                          onChange={handleBannerChange}
+                          placeholder="2,480+"
+                        />
+                      </div>
+                      <div className="col-6 col-sm-3">
+                        <label className="gf-mini-label">Startups</label>
+                        <input
+                          type="text"
+                          name="startupsCount"
+                          className="gf-input"
+                          value={bannerData.startupsCount}
+                          onChange={handleBannerChange}
+                          placeholder="420+"
+                        />
+                      </div>
+                      <div className="col-6 col-sm-3">
+                        <label className="gf-mini-label">Collabs</label>
+                        <input
+                          type="text"
+                          name="collabsCount"
+                          className="gf-input"
+                          value={bannerData.collabsCount}
+                          onChange={handleBannerChange}
+                          placeholder="870+"
+                        />
+                      </div>
+                      <div className="col-6 col-sm-3">
+                        <label className="gf-mini-label">Events</label>
+                        <input
+                          type="text"
+                          name="eventsCount"
+                          className="gf-input"
+                          value={bannerData.eventsCount}
+                          onChange={handleBannerChange}
+                          placeholder="120+"
+                        />
+                      </div>
                     </div>
                   </div>
+                </div> */}
 
-                  <div className="d-flex flex-wrap justify-content-end gap-2">
-                    <button type="button" className="btn btn-light border px-4 py-2 rounded-3 fw-semibold" style={{ fontSize: '13.5px' }} onClick={() => setIsEditingBanner(false)}>Cancel</button>
-                    <button type="submit" className="btn btn-danger px-4 py-2 rounded-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 btn-animate">
-                      <ImageIcon size={16}/> Save Banner
+                <div className="gf-footer">
+                  {currentBanner && (
+                    <button
+                      type="button"
+                      className="gf-btn-outline"
+                      onClick={() => setIsEditingBanner(false)}
+                    >
+                      Cancel
                     </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          )}
-
-        </div>
+                  )}
+                  <button type="submit" className="gf-btn-primary">
+                    Save Banner
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* CSS STYLES */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-        .settings-mgmt-wrapper {
+        .gf-settings-root {
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-          font-size: 14px;
           color: #0f172a;
-          padding-bottom: 32px;
-        }
-
-        .settings-header-card {
           background: #ffffff;
-          padding: 18px 22px;
-          border-radius: 16px;
           border: 1px solid #e2e8f0;
-          box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+          border-radius: 12px;
+          overflow: hidden;
         }
 
-        .settings-header-icon {
+        /* Toast */
+        .gf-toast {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 20px;
+          font-size: 13px;
+          font-weight: 500;
+          border-bottom: 1px solid #e2e8f0;
+        }
+        .gf-toast-success {
+          background: #f0fdf4;
+          color: #166534;
+        }
+        .gf-toast-danger {
+          background: #fef2f2;
+          color: #991b1b;
+        }
+
+        /* Top Bar & Underline Tabs */
+        .gf-topbar {
+          padding: 18px 22px 0 22px;
+          border-bottom: 1px solid #e2e8f0;
+          background: #ffffff;
+        }
+        .gf-title {
+          font-size: 18px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          margin: 0 0 2px 0;
+          color: #0f172a;
+        }
+        .gf-subtitle {
+          font-size: 13px;
+          color: #64748b;
+          margin: 0;
+        }
+        .gf-status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          font-weight: 600;
+          color: #15803d;
+          background: #f0fdf4;
+          border: 1px solid #bbf7d0;
+          padding: 4px 10px;
+          border-radius: 999px;
+        }
+        .gf-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #16a34a;
+        }
+
+        .gf-tabs {
+          display: flex;
+          gap: 20px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .gf-tabs::-webkit-scrollbar {
+          display: none;
+        }
+        .gf-tab {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          padding: 10px 2px;
+          font-size: 13.5px;
+          font-weight: 500;
+          color: #64748b;
+          background: transparent;
+          border: none;
+          border-bottom: 2px solid transparent;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: color 0.15s ease, border-color 0.15s ease;
+        }
+        .gf-tab:hover {
+          color: #0f172a;
+        }
+        .gf-tab.active {
+          color: #dc2626;
+          font-weight: 600;
+          border-bottom-color: #dc2626;
+        }
+
+        /* Clean Flat Rows (No Boxed Cards) */
+        .gf-body {
+          padding: 4px 22px 20px 22px;
+        }
+        .gf-row {
+          display: grid;
+          grid-template-columns: 240px 1fr;
+          gap: 20px;
+          align-items: center;
+          padding: 16px 0;
+          border-bottom: 1px solid #f1f5f9;
+        }
+        .gf-label-title {
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #0f172a;
+        }
+        .gf-label-desc {
+          font-size: 12px;
+          color: #64748b;
+          margin-top: 2px;
+        }
+        .gf-row-control {
+          max-width: 520px;
+          width: 100%;
+        }
+
+        /* Avatar */
+        .gf-avatar {
+          width: 56px;
+          height: 56px;
+          border-radius: 50%;
+          background-size: cover;
+          background-position: center;
+          border: 1px solid #cbd5e1;
+          flex-shrink: 0;
+        }
+        .gf-hint {
+          font-size: 11.5px;
+          color: #94a3b8;
+        }
+
+        /* Inputs */
+        .gf-input-wrap {
+          position: relative;
+        }
+        .gf-input {
+          width: 100%;
+          height: 38px;
+          padding: 0 12px;
+          font-size: 13.5px;
+          font-family: 'Inter', sans-serif;
+          color: #0f172a;
+          background: #f8fafc;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          outline: none;
+          transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .gf-input:focus {
+          background: #ffffff;
+          border-color: #dc2626;
+        }
+        .gf-mini-label {
+          display: block;
+          font-size: 11.5px;
+          font-weight: 600;
+          color: #475569;
+          margin-bottom: 4px;
+        }
+        .gf-eye {
+          position: absolute;
+          right: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          border: none;
+          background: transparent;
+          color: #64748b;
+          cursor: pointer;
+          padding: 2px;
+        }
+
+        /* Link Bar */
+        .gf-link-bar {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .gf-link-input {
+          flex: 1;
+          min-width: 0;
+          height: 38px;
+          padding: 0 12px;
+          font-size: 13px;
+          font-family: 'Inter', sans-serif;
+          color: #334155;
+          background: #f8fafc;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          outline: none;
+        }
+        .gf-btn-copy {
+          height: 38px;
+          padding: 0 12px;
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-size: 13px;
+          font-weight: 600;
+          color: #dc2626;
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          border-radius: 8px;
+          cursor: pointer;
+          white-space: nowrap;
+          transition: all 0.15s ease;
+        }
+        .gf-btn-copy:hover {
+          background: #fee2e2;
+        }
+        .gf-btn-copy.copied {
+          color: #15803d;
+          background: #f0fdf4;
+          border-color: #bbf7d0;
+        }
+        .gf-btn-icon {
           width: 38px;
           height: 38px;
-          border-radius: 10px;
-          background: rgba(220, 53, 69, 0.1);
-          color: #dc3545;
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          color: #475569;
+          background: #f8fafc;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          text-decoration: none;
           flex-shrink: 0;
         }
-
-        .settings-page-title {
-          font-size: 21px;
-          letter-spacing: -0.015em;
+        .gf-btn-icon:hover {
+          color: #0f172a;
+          background: #f1f5f9;
         }
 
-        .settings-subtitle {
-          font-size: 13.5px;
+        /* Security Note */
+        .gf-security-note {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          color: #64748b;
         }
 
-        .settings-nav-card {
-          padding: 12px;
-          border-color: #e2e8f0 !important;
-        }
-
-        .settings-nav-btn {
-          padding: 11px 14px;
-          font-size: 13.5px;
-          white-space: nowrap;
-          transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease;
-        }
-        .settings-nav-btn:hover {
-          transform: translateX(3px);
-        }
-        .settings-nav-active {
-          box-shadow: 0 6px 14px rgba(220, 53, 69, 0.22);
-        }
-
-        .settings-content-card {
-          padding: 22px 24px;
-          border-color: #e2e8f0 !important;
-        }
-
-        .settings-section-title {
-          font-size: 16.5px;
-        }
-
-        .settings-submit-btn {
-          font-size: 13.5px;
-        }
-        
-        .profile-img-preview {
-          width: 136px;
-          height: 136px;
-          background-size: cover;
-          background-position: center;
-          border: 4px solid #f8fafc;
-          box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
-          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .profile-avatar-wrap:hover .profile-img-preview {
-          transform: scale(1.04);
-        }
-
-        .banner-preview {
+        /* Banner & Stats Strip */
+        .gf-banner-box {
           width: 100%;
-          max-width: 600px;
-          height: 155px;
+          height: 135px;
+          border-radius: 8px;
           background-size: cover;
           background-position: center;
-          border-radius: 14px;
+          border: 1px solid #cbd5e1;
+          background-color: #f8fafc;
+        }
+        .gf-stats-strip {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
           border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          overflow: hidden;
+          background: #f8fafc;
         }
-
-        .camera-btn {
-          cursor: pointer;
-          transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+        .gf-stat-item {
+          padding: 10px 12px;
+          border-right: 1px solid #e2e8f0;
+          display: flex;
+          flex-direction: column;
         }
-        .camera-btn:hover {
-          transform: scale(1.12);
-          background-color: #fff1f2 !important;
+        .gf-stat-item:last-child {
+          border-right: none;
         }
-        
-        .password-shield-bg {
-          background: linear-gradient(135deg, #fff5f5 0%, #ffeaea 100%);
-          border: 1px dashed #fecdd3;
-        }
-
-        .custom-input {
-          background-color: #f8fafc !important;
-          border: 1px solid #cbd5e1 !important;
-          color: #0f172a !important;
-          padding: 10px 14px !important;
-          border-radius: 10px !important;
-          font-size: 13.5px !important;
-          font-family: 'Inter', sans-serif !important;
-          transition: all 0.2s ease;
-        }
-        .custom-input:focus {
-          background-color: #fff !important;
-          border-color: #dc3545 !important;
-          box-shadow: 0 0 0 0.2rem rgba(220,53,69,0.1) !important;
-        }
-        
-        .eye-btn {
-          position: absolute;
-          top: 50%;
-          right: 14px;
-          transform: translateY(-50%);
-          color: #94a3b8;
-          border: none;
-          background: transparent;
-          transition: color 0.18s ease;
-        }
-        .eye-btn:hover {
+        .gf-stat-val {
+          font-size: 15px;
+          font-weight: 700;
           color: #0f172a;
         }
-
-        .hover-lift {
-          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-        }
-        .hover-lift:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.1) !important;
+        .gf-stat-key {
+          font-size: 11.5px;
+          color: #64748b;
         }
 
-        .btn-animate {
-          transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        /* Buttons & Footer */
+        .gf-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          padding-top: 16px;
         }
-        .btn-animate:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(220,53,69,0.28);
+        .gf-btn-primary {
+          height: 38px;
+          padding: 0 18px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #ffffff;
+          background: #dc2626;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: background-color 0.15s ease;
+        }
+        .gf-btn-primary:hover {
+          background: #b91c1c;
+        }
+        .gf-btn-outline {
+          height: 36px;
+          padding: 0 14px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          font-size: 13px;
+          font-weight: 500;
+          color: #334155;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          border-radius: 8px;
+          cursor: pointer;
+        }
+        .gf-btn-outline:hover {
+          background: #f8fafc;
         }
 
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(8px); }
+        .gf-fade {
+          animation: gfFadeIn 0.2s ease-out;
+        }
+        @keyframes gfFadeIn {
+          from { opacity: 0; transform: translateY(4px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-          animation: fadeIn 0.35s ease-out forwards;
-        }
 
+        /* Mobile Responsive */
         @media (max-width: 768px) {
-          .settings-mgmt-wrapper {
-            font-size: 13.5px;
-            padding-bottom: 20px;
+          .gf-topbar {
+            padding: 14px 14px 0 14px;
           }
-          .settings-header-card {
-            padding: 14px;
-            border-radius: 14px;
+          .gf-body {
+            padding: 0 14px 16px 14px;
           }
-          .settings-header-icon {
-            width: 34px;
-            height: 34px;
+          .gf-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 14px 0;
           }
-          .settings-page-title {
-            font-size: 18px;
+          .gf-row-control {
+            max-width: 100%;
           }
-          .settings-subtitle {
-            font-size: 12.5px;
+          .gf-stats-strip {
+            grid-template-columns: repeat(2, 1fr);
           }
-          .settings-nav-card {
-            padding: 10px;
-            border-radius: 14px !important;
+          .gf-stat-item:nth-child(2) {
+            border-right: none;
           }
-          .settings-nav-btn {
-            padding: 9px 12px;
-            font-size: 12.5px;
-            flex: 1 0 auto;
-            justify-content: center;
-          }
-          .settings-nav-btn:hover {
-            transform: translateY(-2px);
-          }
-          .settings-content-card {
-            padding: 15px 14px;
-            border-radius: 14px !important;
-          }
-          .settings-section-title {
-            font-size: 15.5px;
-          }
-          .profile-img-preview {
-            width: 112px;
-            height: 112px;
-          }
-          .banner-preview {
-            height: 125px;
-          }
-          .settings-submit-btn {
-            width: 100%;
-          }
-          .border-end-md {
-            border-end: none !important;
+          .gf-stat-item:nth-child(1),
+          .gf-stat-item:nth-child(2) {
             border-bottom: 1px solid #e2e8f0;
-            padding-bottom: 16px;
-            margin-bottom: 6px;
+          }
+          .gf-footer {
+            flex-direction: column-reverse;
+          }
+          .gf-footer button {
+            width: 100%;
           }
         }
       `}</style>

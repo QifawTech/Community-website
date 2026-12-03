@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useSearchParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useSearchParams, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -59,13 +59,32 @@ function HomePage() {
   );
 }
 
+function RegisterPage() {
+  const navigate = useNavigate();
+
+  return (
+    <div
+      className="min-vh-100 position-relative d-flex align-items-center justify-content-center"
+      style={{
+        background: 'radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 55%, #090d16 100%)',
+      }}
+    >
+      <JoinModal
+        isOpen={true}
+        onClose={() => navigate('/')}
+        defaultMode="register"
+      />
+    </div>
+  );
+}
+
 function App() {
   return (
     <Router>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/register" element={<HomePage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
         {/* ================= USER ROUTES (Nested) ================= */}
         <Route path="/user" element={<UserDashboard />}>

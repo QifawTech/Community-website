@@ -12,18 +12,17 @@ import {
   X,
   Globe,
   BadgeCheck,
-  Map,
   UserCheck,
 } from 'lucide-react';
 import logoImage from '../assets/Logo.png';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE_URL } from '../config/api';
 
-const JoinModal = ({ isOpen, onClose }) => {
+const JoinModal = ({ isOpen, onClose, defaultMode = 'login' }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [isLogin, setIsLogin] = useState(true);
+  const [isLogin, setIsLogin] = useState(defaultMode !== 'register');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -46,6 +45,10 @@ const JoinModal = ({ isOpen, onClose }) => {
     designation: '',
     description: '',
   });
+
+  useEffect(() => {
+    setIsLogin(defaultMode !== 'register');
+  }, [defaultMode]);
 
   // URL-la ?ref= / ?sender= irundha referrer ID & Name eduthukkurom
   useEffect(() => {
@@ -87,9 +90,30 @@ const JoinModal = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const isValidEmailFormat = (email) => {
+    const trimmed = String(email || '').trim().toLowerCase();
+    // Standard strict email regex (e.g., user@gmail.com)
+    const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+    if (!emailRegex.test(trimmed)) return false;
+
+    const [localPart, domain] = trimmed.split('@');
+    if (localPart.startsWith('.') || localPart.endsWith('.') || localPart.includes('..')) {
+      return false;
+    }
+
+    // Gmail-specific check: 6 to 30 chars, only letters/numbers/dots allowed
+    if (domain === 'gmail.com') {
+      const gmailRegex = /^[a-z0-9.]{6,30}$/;
+      if (!gmailRegex.test(localPart)) return false;
+    }
+
+    return true;
+  };
+
   const handleChange = (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setFormData({ ...formData, [e.target.name]: value });
+    if (errorMsg) setErrorMsg('');
   };
 
   const handleResetAndClose = () => {
@@ -114,18 +138,25 @@ const JoinModal = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setErrorMsg('');
+
+    const cleanEmail = formData.email.trim().toLowerCase();
+    if (!isValidEmailFormat(cleanEmail)) {
+      setErrorMsg('Please enter a valid email address (e.g., name@gmail.com)');
+      return;
+    }
+
+    setLoading(true);
 
     const url = isLogin
       ? `${API_BASE_URL}/api/auth/login`
       : `${API_BASE_URL}/api/auth/register`;
 
     const payload = isLogin
-      ? { email: formData.email.trim(), password: formData.password }
+      ? { email: cleanEmail, password: formData.password }
       : {
-          username: formData.email.split('@')[0],
-          email: formData.email.trim(),
+          username: cleanEmail.split('@')[0],
+          email: cleanEmail,
           password: formData.password,
           fullName: formData.fullName,
           businessName: formData.businessName,
@@ -323,6 +354,7 @@ const JoinModal = ({ isOpen, onClose }) => {
                     </div>
 
                     <div className="input-group-custom">
+                      <MapPin className="input-icon" size={18} />
                       <input
                         type="text"
                         name="address"
@@ -357,7 +389,7 @@ const JoinModal = ({ isOpen, onClose }) => {
                     onChange={handleChange}
                     required
                     className="form-control custom-input"
-                    placeholder="Email Address"
+                    placeholder="Email Address (e.g. name@gmail.com)"
                   />
                 </div>
 
@@ -427,6 +459,7 @@ const JoinModal = ({ isOpen, onClose }) => {
                   {isLogin ? 'New to GenFounders? ' : 'Already have an account? '}
                 </span>
                 <button
+                  type="button"
                   onClick={() => {
                     setIsLogin(!isLogin);
                     setErrorMsg('');
@@ -460,7 +493,7 @@ const JoinModal = ({ isOpen, onClose }) => {
           position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
           background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px);
           display: flex; align-items: flex-start; justify-content: center;
-          z-index: 3000; padding: 1rem; overflow-y: auto;
+          z-index: 3000; padding: 1.25rem 1rem; overflow-y: auto;
         }
         .modal-dialog-custom {
           width: 100%; max-width: 450px; background-color: #ffffff;
@@ -471,7 +504,7 @@ const JoinModal = ({ isOpen, onClose }) => {
 
         .dark-header {
           position: relative; background: linear-gradient(135deg, #12161a 0%, #1f262e 100%);
-          padding: 30px 30px 50px 30px; text-align: center;
+          padding: 30px 30px 52px 30px; text-align: center;
           border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
         }
         .header-content { position: relative; z-index: 2; }
@@ -485,7 +518,7 @@ const JoinModal = ({ isOpen, onClose }) => {
         .header-subtitle { color: #a0aab2; font-size: 13px; margin-bottom: 0; }
         .header-curve { position: absolute; bottom: -1px; left: 0; width: 100%; height: 30px; z-index: 1; }
 
-        .form-section { padding: 0 25px 25px 25px; background-color: #ffffff; }
+        .form-section { padding: 18px 25px 25px 25px; background-color: #ffffff; }
         .close-btn {
           position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
           border-radius: 50%; background-color: rgba(255,255,255,0.1); color: #fff;

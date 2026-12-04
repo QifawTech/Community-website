@@ -923,8 +923,8 @@ const styles = `
       padding: 6px 11px;
       font-size: 12.5px;
     }
-    .modal-backdrop-custom { padding: 8px !important; align-items: flex-end !important; }
-    .post-drawer-modal { height: auto !important; max-height: 88dvh !important; border-radius: 18px !important; }
+    .modal-backdrop-custom { padding: 12px !important; align-items: center !important; justify-content: center !important; }
+    .post-drawer-modal { height: auto !important; max-height: 88dvh !important; border-radius: 18px !important; margin: auto !important; }
     .modal-header-bar { padding: 14px 16px; }
     .modal-footer-bar { padding: 12px 16px; }
   }
@@ -1586,7 +1586,7 @@ const UserCommunity = () => {
 
         {/* CREATE / EDIT POST MODAL WITH IMAGE UPLOAD */}
         {isPostModalOpen && (
-          <div className="modal-backdrop-custom" onClick={() => setIsPostModalOpen(false)} style={{ justifyContent: "flex-end" }}>
+          <div className="modal-backdrop-custom" onClick={() => setIsPostModalOpen(false)}>
             <div className="modal-content-custom post-drawer-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "600px", height: "auto", maxHeight: "90dvh", display: "flex", flexDirection: "column" }}>
               <div className="modal-header-bar">
                 <h3 style={{ margin: 0, fontSize: "17px", fontWeight: "800" }}>{editingPost ? "Edit Post" : "Create New Post"}</h3>

@@ -4,8 +4,8 @@ import {
   MapPin, ChevronRight, Bell, Plus, ArrowRight, CheckCircle, Activity 
 } from 'lucide-react';
 import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar 
+  BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  PieChart, Pie
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL, getMediaUrl } from '../../config/api';
@@ -15,6 +15,7 @@ const AdminDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState('current');
+  const [chartScope, setChartScope] = useState('selected'); // 'selected' | 'all'
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -64,6 +65,7 @@ const AdminDashboard = () => {
       members: matched ? Number(matched.members || 0) : 0,
       businesses: matched ? Number(matched.businesses || 0) : 0,
       events: matched ? Number(matched.events || 0) : 0,
+      inactive: matched ? Number(matched.inactive || matched.suspended || 0) : 0,
     };
   });
 
@@ -72,22 +74,38 @@ const AdminDashboard = () => {
       members: 0,
       businesses: 0,
       events: 0,
+      inactive: 0,
     };
 
-  const activeCount = stats.totalMembers || 0;
-  const inactiveCount = stats.suspendedMembers || 0;
-  const maxStatAxis = Math.max(activeCount, inactiveCount, stats.totalBusinesses || 0, stats.totalEvents || 0, 5);
-
-  const radarData = [
-    { metric: 'Active', value: activeCount, fullMark: maxStatAxis },
-    { metric: 'Inactive', value: inactiveCount, fullMark: maxStatAxis },
-    { metric: 'Businesses', value: stats.totalBusinesses || 0, fullMark: maxStatAxis },
-    { metric: 'Events', value: stats.totalEvents || 0, fullMark: maxStatAxis },
+  // Left Chart: Selected Month Bar Data (updates dynamically per selected month)
+  const selectedMonthBarData = [
+    { metric: 'Members', count: selectedMonthSnapshot.members, color: '#dc3545' },
+    { metric: 'Businesses', count: selectedMonthSnapshot.businesses, color: '#0f172a' },
+    { metric: 'Events', count: selectedMonthSnapshot.events, color: '#0dcaf0' },
   ];
+
+  const maxLeftAxis = Math.max(
+    4,
+    ...areaChartData.map((d) => Math.max(d.members, d.businesses, d.events))
+  );
+
+  // Right Chart: Synced with selected month (shows month-specific Active vs Inactive)
+  const activeCount = selectedMonthSnapshot.members;
+  const inactiveCount = activeMonthObj.isCurrent
+    ? Math.max(selectedMonthSnapshot.inactive, stats.suspendedMembers || 0)
+    : selectedMonthSnapshot.inactive;
 
   const totalMemberPool = activeCount + inactiveCount;
   const activePct = totalMemberPool > 0 ? Math.round((activeCount / totalMemberPool) * 100) : 0;
   const inactivePct = totalMemberPool > 0 ? Math.max(0, 100 - activePct) : 0;
+
+  const donutData =
+    totalMemberPool > 0
+      ? [
+          { name: 'Active Members', value: activeCount, color: '#dc3545' },
+          { name: 'Inactive Members', value: inactiveCount, color: '#0f172a' },
+        ]
+      : [{ name: 'No Members', value: 1, color: '#e2e8f0' }];
 
   return (
     <div className="animate-fade-in dash-mgmt-wrapper">
@@ -152,7 +170,7 @@ const AdminDashboard = () => {
       </div>
 
       <div className="row g-4 mb-4">
-        {/* 3. Community Overview (Interactive Monthly Area Visual) */}
+        {/* 3. Community Overview (Dynamic Selected-Month & 6-Month Bar Chart) */}
         <div className="col-12 col-lg-7 animate-slide-up" style={{ animationDelay: '0.35s' }}>
           <div className="card border-0 shadow-sm rounded-4 bg-white dash-card-pad h-100 hover-card">
             <div className="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-3">
@@ -167,19 +185,40 @@ const AdminDashboard = () => {
                   {activeMonthObj.fullLabel} {activeMonthObj.isCurrent ? '(Current Month)' : isFutureSelected ? '(Upcoming Month)' : '(Month View)'}
                 </span>
               </div>
-              <select
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(e.target.value)}
-                className="form-select custom-input month-select-control fw-semibold"
-                aria-label="Select Month"
-              >
-                <option value="current">Current ({monthOptions.find((m) => m.isCurrent)?.fullLabel || activeMonthObj.fullLabel})</option>
-                {monthOptions.map((m) => (
-                  <option key={m.key} value={m.key}>
-                    {m.fullLabel} {m.isCurrent ? '• Current' : ''}
-                  </option>
-                ))}
-              </select>
+              <div className="d-flex align-items-center gap-2">
+                <div className="btn-group btn-group-sm" role="group" aria-label="Chart View Mode">
+                  <button
+                    type="button"
+                    onClick={() => setChartScope('selected')}
+                    className={`btn px-2.5 fw-semibold ${chartScope === 'selected' ? 'btn-danger text-white' : 'btn-light border text-muted'}`}
+                    style={{ fontSize: '11.5px' }}
+                  >
+                    Selected
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartScope('all')}
+                    className={`btn px-2.5 fw-semibold ${chartScope === 'all' ? 'btn-danger text-white' : 'btn-light border text-muted'}`}
+                    style={{ fontSize: '11.5px' }}
+                  >
+                    6 Months
+                  </button>
+                </div>
+
+                <select
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  className="form-select custom-input month-select-control fw-semibold"
+                  aria-label="Select Month"
+                >
+                  <option value="current">Current ({monthOptions.find((m) => m.isCurrent)?.fullLabel || activeMonthObj.fullLabel})</option>
+                  {monthOptions.map((m) => (
+                    <option key={m.key} value={m.key}>
+                      {m.fullLabel} {m.isCurrent ? '• Current' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Clickable Month Chips */}
@@ -223,75 +262,120 @@ const AdminDashboard = () => {
 
             <div className="area-chart-box">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={areaChartData}
-                  onClick={(state) => {
-                    if (state && state.activeLabel) {
-                      const matched = areaChartData.find((d) => d.name === state.activeLabel);
-                      if (matched) setSelectedMonth(matched.key);
-                    }
-                  }}
-                >
-                  <defs>
-                    <linearGradient id="gfMembersGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#dc3545" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#dc3545" stopOpacity={0.02} />
-                    </linearGradient>
-                    <linearGradient id="gfBusinessGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0f172a" stopOpacity={0.18} />
-                      <stop offset="95%" stopColor="#0f172a" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#64748b'}} />
-                  <YAxis width={32} allowDecimals={false} axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#64748b'}} />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #e2e8f0',
-                      boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
-                      fontSize: '12.5px',
+                {chartScope === 'selected' ? (
+                  <BarChart data={selectedMonthBarData} barSize={46} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="metric" axisLine={false} tickLine={false} tick={{ fontSize: 12.5, fill: '#475569', fontWeight: 600 }} />
+                    <YAxis width={36} domain={[0, maxLeftAxis]} allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <Tooltip
+                      cursor={{ fill: '#f8fafc' }}
+                      formatter={(val) => [val, activeMonthObj.fullLabel]}
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
+                        fontSize: '12.5px',
+                      }}
+                    />
+                    <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                      {selectedMonthBarData.map((entry, index) => (
+                        <Cell key={`bar-cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                ) : (
+                  <BarChart
+                    data={areaChartData}
+                    margin={{ top: 8, right: 12, left: -10, bottom: 0 }}
+                    onClick={(state) => {
+                      if (state && state.activeLabel) {
+                        const matched = areaChartData.find((d) => d.name === state.activeLabel);
+                        if (matched) setSelectedMonth(matched.key);
+                      }
                     }}
-                  />
-                  <Area type="monotone" dataKey="members" stroke="#dc3545" strokeWidth={2.5} fillOpacity={1} fill="url(#gfMembersGrad)" />
-                  <Area type="monotone" dataKey="businesses" stroke="#0f172a" strokeWidth={2.5} fillOpacity={1} fill="url(#gfBusinessGrad)" />
-                  <Area type="monotone" dataKey="events" stroke="#0dcaf0" strokeWidth={2} fillOpacity={0.08} fill="#0dcaf0" />
-                </AreaChart>
+                  >
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <YAxis width={36} domain={[0, maxLeftAxis]} allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <Tooltip
+                      cursor={{ fill: '#f8fafc' }}
+                      contentStyle={{
+                        borderRadius: '12px',
+                        border: '1px solid #e2e8f0',
+                        boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
+                        fontSize: '12.5px',
+                      }}
+                    />
+                    <Bar dataKey="members" name="Members" fill="#dc3545" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="businesses" name="Businesses" fill="#0f172a" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="events" name="Events" fill="#0dcaf0" radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                )}
               </ResponsiveContainer>
             </div>
           </div>
         </div>
 
-        {/* Member Statistics (Radar Visual + Ratio Bars) */}
+        {/* Member Statistics (Month-Synced Donut Ring + Ratio Bars) */}
         <div className="col-12 col-lg-5 animate-slide-up" style={{ animationDelay: '0.45s' }}>
           <div className="card border-0 shadow-sm rounded-4 bg-white dash-card-pad h-100 d-flex flex-column justify-content-between hover-card">
-             <div>
-               <h5 className="dash-section-title fw-bold mb-1 d-flex align-items-center gap-2">
-                 <span className="section-icon-pill bg-danger bg-opacity-10 text-danger">
-                   <Activity size={16} />
-                 </span>
-                 <span className="text-truncate">Member Statistics</span>
-               </h5>
-               <p className="text-muted mb-2" style={{ fontSize: '12.5px' }}>Community health & active vs inactive split</p>
+             <div className="d-flex justify-content-between align-items-start gap-2">
+               <div>
+                 <h5 className="dash-section-title fw-bold mb-1 d-flex align-items-center gap-2">
+                   <span className="section-icon-pill bg-danger bg-opacity-10 text-danger">
+                     <Activity size={16} />
+                   </span>
+                   <span className="text-truncate">Member Statistics</span>
+                 </h5>
+                 <p className="text-muted mb-2" style={{ fontSize: '12.5px' }}>
+                   Active vs inactive split • {activeMonthObj.fullLabel}
+                 </p>
+               </div>
+               <span className="badge bg-light text-dark border rounded-pill px-2.5 py-1 fw-semibold" style={{ fontSize: '11.5px' }}>
+                 {activeMonthObj.shortLabel}
+               </span>
              </div>
 
-             <div className="radar-chart-box">
+             <div className="radar-chart-box position-relative">
                <ResponsiveContainer width="100%" height="100%">
-                 <RadarChart cx="50%" cy="50%" outerRadius="72%" data={radarData}>
-                   <PolarGrid stroke="#e2e8f0" />
-                   <PolarAngleAxis dataKey="metric" tick={{ fontSize: 11.5, fill: '#475569', fontWeight: 600 }} />
-                   <PolarRadiusAxis angle={30} domain={[0, maxStatAxis]} tick={false} axisLine={false} />
-                   <Radar name="Community" dataKey="value" stroke="#dc3545" strokeWidth={2} fill="#dc3545" fillOpacity={0.25} />
-                   <Tooltip
-                     contentStyle={{
-                       borderRadius: '12px',
-                       border: '1px solid #e2e8f0',
-                       boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
-                       fontSize: '12.5px',
-                     }}
-                   />
-                 </RadarChart>
+                 <PieChart>
+                   <Pie
+                     data={donutData}
+                     cx="50%"
+                     cy="50%"
+                     innerRadius={54}
+                     outerRadius={76}
+                     paddingAngle={totalMemberPool > 0 ? 3 : 0}
+                     dataKey="value"
+                     stroke="none"
+                   >
+                     {donutData.map((entry, idx) => (
+                       <Cell key={`donut-cell-${idx}`} fill={entry.color} />
+                     ))}
+                   </Pie>
+                   {totalMemberPool > 0 && (
+                     <Tooltip
+                       contentStyle={{
+                         borderRadius: '12px',
+                         border: '1px solid #e2e8f0',
+                         boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
+                         fontSize: '12.5px',
+                       }}
+                     />
+                   )}
+                 </PieChart>
                </ResponsiveContainer>
+               <div
+                 className="position-absolute top-50 start-50 translate-middle text-center"
+                 style={{ pointerEvents: 'none' }}
+               >
+                 <div className="fw-bold text-dark" style={{ fontSize: '20px', lineHeight: '1.1' }}>
+                   {totalMemberPool}
+                 </div>
+                 <div className="text-muted fw-medium" style={{ fontSize: '11px' }}>
+                   {activeMonthObj.shortLabel} Joined
+                 </div>
+               </div>
              </div>
 
              <div className="d-flex flex-column gap-2 mt-2 pt-3 border-top">
@@ -567,8 +651,8 @@ const AdminDashboard = () => {
         .month-select-control {
           width: auto !important;
           max-width: 100%;
-          min-width: 185px;
-          padding-right: 36px !important;
+          min-width: 165px;
+          padding-right: 34px !important;
         }
 
         .snapshot-tile {

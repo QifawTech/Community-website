@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Layers, Users, CheckCircle, Clock, Plus, Search, Eye, 
-  X, ChevronLeft, ChevronRight, Briefcase 
+  X, ChevronLeft, ChevronRight, Briefcase, Mail, Phone, MapPin, Globe, User, BadgeCheck, Calendar
 } from 'lucide-react';
 import { API_BASE_URL, getMediaUrl } from '../../config/api';
 
@@ -10,6 +11,8 @@ const BatchManagement = () => {
   const [stats, setStats] = useState({});
   const [unassignedMembers, setUnassignedMembers] = useState([]);
   const [selectedBatch, setSelectedBatch] = useState(null);
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [message, setMessage] = useState('');
   
   // Form State
@@ -51,11 +54,25 @@ const BatchManagement = () => {
     } catch (error) { console.error(error); }
   };
 
+  // Search Filter Logic
+  const filteredBatches = batches.filter((batch) => {
+    const query = searchTerm.trim().toLowerCase();
+    if (!query) return true;
+    const matchesBatchName = (batch.name || '').toLowerCase().includes(query);
+    const matchesStatus = (batch.status || '').toLowerCase().includes(query);
+    const matchesMember = (batch.members || []).some((m) =>
+      (m.business?.fullName || m.fullName || m.username || '').toLowerCase().includes(query) ||
+      (m.business?.businessName || '').toLowerCase().includes(query) ||
+      (m.business?.categoryName || '').toLowerCase().includes(query)
+    );
+    return matchesBatchName || matchesStatus || matchesMember;
+  });
+
   // Pagination Logic
   const indexOfLastBatch = currentPage * batchesPerPage;
   const indexOfFirstBatch = indexOfLastBatch - batchesPerPage;
-  const currentBatches = batches.slice(indexOfFirstBatch, indexOfLastBatch);
-  const totalPages = Math.ceil(batches.length / batchesPerPage);
+  const currentBatches = filteredBatches.slice(indexOfFirstBatch, indexOfLastBatch);
+  const totalPages = Math.ceil(filteredBatches.length / batchesPerPage);
 
   return (
     <div className="animate-fade-in pb-5 membership-container batch-mgmt-wrapper">
@@ -151,48 +168,72 @@ const BatchManagement = () => {
                   type="text"
                   className="form-control border-0 bg-transparent shadow-none ps-2"
                   placeholder="Search batch..."
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchTerm('');
+                      setCurrentPage(1);
+                    }}
+                    className="btn btn-sm border-0 bg-transparent text-muted pe-2"
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
               </div>
             </div>
             
             <div className="d-flex flex-column gap-2">
-              {currentBatches.map((batch) => (
-                <div 
-                  key={batch.id} 
-                  className={`batch-list-item p-3 rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 cursor-pointer transition-all ${
-                    selectedBatch?.id === batch.id ? 'batch-item-selected' : 'hover-bg-light'
-                  }`} 
-                  onClick={() => setSelectedBatch(batch)}
-                >
-                  <div className="min-w-0">
-                    <h6 className="fw-bold text-dark mb-1 batch-item-title">{batch.name}</h6>
-                    <div className="d-flex flex-wrap align-items-center gap-2 text-muted batch-item-meta">
-                      <span>{batch.members.length} / {batch.maxMembers} Members</span>
-                      <span>•</span>
-                      <span>{new Set(batch.members.map(m => m.business?.categoryName)).size} Categories</span>
+              {currentBatches.length === 0 ? (
+                <div className="text-center py-4 text-muted" style={{ fontSize: '13px' }}>
+                  No batches found matching "{searchTerm}".
+                </div>
+              ) : (
+                currentBatches.map((batch) => (
+                  <div 
+                    key={batch.id} 
+                    className={`batch-list-item p-3 rounded-3 border d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 cursor-pointer transition-all ${
+                      selectedBatch?.id === batch.id ? 'batch-item-selected' : 'hover-bg-light'
+                    }`} 
+                    onClick={() => setSelectedBatch(batch)}
+                  >
+                    <div className="min-w-0">
+                      <h6 className="fw-bold text-dark mb-1 batch-item-title">{batch.name}</h6>
+                      <div className="d-flex flex-wrap align-items-center gap-2 text-muted batch-item-meta">
+                        <span>{batch.members.length} / {batch.maxMembers} Members</span>
+                        <span>•</span>
+                        <span>{new Set(batch.members.map(m => m.business?.categoryName)).size} Categories</span>
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 w-100 w-sm-auto pt-2 pt-sm-0 border-top border-sm-0 batch-item-actions">
+                      <span className={`badge batch-status-pill ${batch.status === 'Full' ? 'bg-danger text-danger' : 'bg-success text-success'} bg-opacity-10 rounded-pill`}>
+                        {batch.status}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center batch-eye-btn"
+                        aria-label={`View ${batch.name}`}
+                      >
+                        <Eye size={14}/>
+                      </button>
                     </div>
                   </div>
-                  <div className="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 w-100 w-sm-auto pt-2 pt-sm-0 border-top border-sm-0 batch-item-actions">
-                    <span className={`badge batch-status-pill ${batch.status === 'Full' ? 'bg-danger text-danger' : 'bg-success text-success'} bg-opacity-10 rounded-pill`}>
-                      {batch.status}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center batch-eye-btn"
-                      aria-label={`View ${batch.name}`}
-                    >
-                      <Eye size={14}/>
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
             {/* Pagination */}
-            {batches.length > batchesPerPage && (
+            {filteredBatches.length > batchesPerPage && (
               <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 pt-2 gap-2 batch-pagination">
                 <span className="text-muted batch-page-info">
-                  Showing {indexOfFirstBatch + 1} - {Math.min(indexOfLastBatch, batches.length)} of {batches.length}
+                  Showing {indexOfFirstBatch + 1} - {Math.min(indexOfLastBatch, filteredBatches.length)} of {filteredBatches.length}
                 </span>
                 <div className="d-flex gap-1 align-items-center flex-wrap justify-content-center">
                   <button
@@ -265,7 +306,11 @@ const BatchManagement = () => {
                 </h6>
                 <div className="d-flex flex-column gap-2 batch-member-list">
                   {selectedBatch.members.map(m => (
-                    <div key={m.id} className="batch-member-row d-flex align-items-center justify-content-between gap-2 p-2 border rounded-3 hover-bg-light transition-all">
+                    <div
+                      key={m.id}
+                      onClick={() => setSelectedMember(m)}
+                      className="batch-member-row d-flex align-items-center justify-content-between gap-2 p-2 border rounded-3 hover-bg-light cursor-pointer transition-all"
+                    >
                       <div className="d-flex align-items-center gap-2 min-w-0">
                         <div className="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 overflow-hidden" style={{ width: '32px', height: '32px', fontSize: '12px' }}>
                           {getMediaUrl(m.profileImage) ? (
@@ -290,6 +335,185 @@ const BatchManagement = () => {
           )}
         </div>
       </div>
+
+      {/* Member Details Modal (Clean Structured Profile View) */}
+      {selectedMember && createPortal(
+        <div className="batch-member-modal-backdrop" onClick={() => setSelectedMember(null)}>
+          <div className="batch-member-modal-card animate-fade-in" onClick={(e) => e.stopPropagation()}>
+            {/* Modal Top Header */}
+            <div className="batch-detail-header text-white px-4 py-3 d-flex justify-content-between align-items-center">
+              <div className="d-flex align-items-center gap-2">
+                <User size={16} className="text-danger" />
+                <h6 className="fw-bold mb-0" style={{ fontSize: '14.5px', letterSpacing: '-0.01em' }}>
+                  Member Profile Details
+                </h6>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedMember(null)}
+                className="btn btn-sm rounded-circle d-inline-flex align-items-center justify-content-center p-0"
+                style={{ width: '28px', height: '28px', background: 'rgba(255,255,255,0.12)', color: '#fff', border: 'none' }}
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="p-4" style={{ maxHeight: '82dvh', overflowY: 'auto' }}>
+              {/* Profile Hero Strip */}
+              <div className="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-3 p-3 rounded-4 border bg-light mb-3">
+                <div
+                  className="bg-white text-danger rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0 overflow-hidden shadow-sm"
+                  style={{ width: '68px', height: '68px', fontSize: '24px', border: '3px solid #fecdd3' }}
+                >
+                  {getMediaUrl(selectedMember.profileImage) ? (
+                    <img
+                      src={getMediaUrl(selectedMember.profileImage)}
+                      alt={selectedMember.business?.fullName || selectedMember.username}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    selectedMember.business?.businessName?.charAt(0) || selectedMember.fullName?.charAt(0) || 'M'
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-grow-1">
+                  <div className="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mb-1">
+                    <h5 className="fw-bold text-dark mb-0" style={{ fontSize: '17px' }}>
+                      {selectedMember.business?.fullName || selectedMember.fullName || selectedMember.username}
+                    </h5>
+                    <span className="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1" style={{ fontSize: '10.5px' }}>
+                      <CheckCircle size={11} /> {selectedMember.status || 'Approved'}
+                    </span>
+                  </div>
+
+                  <p className="text-muted mb-2" style={{ fontSize: '13px' }}>
+                    {selectedMember.business?.designation || 'Founder'} • <strong className="text-dark">{selectedMember.business?.businessName || 'N/A'}</strong>
+                  </p>
+
+                  <div className="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2">
+                    {selectedMember.business?.categoryName && (
+                      <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2.5 py-1 fw-semibold" style={{ fontSize: '11px' }}>
+                        {selectedMember.business.categoryName}
+                      </span>
+                    )}
+                    {selectedBatch && (
+                      <span className="badge bg-white text-dark border rounded-pill px-2.5 py-1 fw-semibold" style={{ fontSize: '11px' }}>
+                        {selectedBatch.name}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Two-Column Detail Cards */}
+              <div className="row g-3 mb-3">
+                {/* Personal & Contact */}
+                <div className="col-12 col-sm-6">
+                  <div className="p-3 rounded-4 border bg-white h-100">
+                    <div className="fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1" style={{ fontSize: '11px', letterSpacing: '0.04em' }}>
+                      <User size={13} className="text-danger" /> Personal & Contact
+                    </div>
+                    <div className="d-flex flex-column gap-2" style={{ fontSize: '12.5px' }}>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Email Address</span>
+                        <strong className="text-dark text-break d-inline-flex align-items-center gap-1">
+                          <Mail size={12} className="text-danger flex-shrink-0" /> {selectedMember.email || 'N/A'}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Mobile Number</span>
+                        <strong className="text-dark d-inline-flex align-items-center gap-1">
+                          <Phone size={12} className="text-danger flex-shrink-0" /> {selectedMember.business?.phone || selectedMember.phone || 'N/A'}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Role / Designation</span>
+                        <strong className="text-dark d-inline-flex align-items-center gap-1">
+                          <BadgeCheck size={12} className="text-danger flex-shrink-0" /> {selectedMember.business?.designation || 'Founder'}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Business Info */}
+                <div className="col-12 col-sm-6">
+                  <div className="p-3 rounded-4 border bg-white h-100">
+                    <div className="fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1" style={{ fontSize: '11px', letterSpacing: '0.04em' }}>
+                      <Briefcase size={13} className="text-danger" /> Business Info
+                    </div>
+                    <div className="d-flex flex-column gap-2" style={{ fontSize: '12.5px' }}>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Company Name</span>
+                        <strong className="text-dark">{selectedMember.business?.businessName || 'N/A'}</strong>
+                      </div>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Industry Category</span>
+                        <strong className="text-dark">{selectedMember.business?.categoryName || 'N/A'}</strong>
+                      </div>
+                      <div>
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Website</span>
+                        {selectedMember.business?.website ? (
+                          <a
+                            href={selectedMember.business.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-danger fw-semibold text-decoration-none text-break d-inline-flex align-items-center gap-1"
+                          >
+                            <Globe size={12} className="flex-shrink-0" /> {selectedMember.business.website}
+                          </a>
+                        ) : (
+                          <strong className="text-muted">Not Provided</strong>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Location & Membership */}
+                <div className="col-12">
+                  <div className="p-3 rounded-4 border bg-white">
+                    <div className="fw-bold text-uppercase text-muted mb-2 d-flex align-items-center gap-1" style={{ fontSize: '11px', letterSpacing: '0.04em' }}>
+                      <MapPin size={13} className="text-danger" /> Location & Batch
+                    </div>
+                    <div className="row g-2" style={{ fontSize: '12.5px' }}>
+                      <div className="col-6">
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>City</span>
+                        <strong className="text-dark">{selectedMember.business?.city || 'N/A'}</strong>
+                      </div>
+                      <div className="col-6">
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Joined Date</span>
+                        <strong className="text-dark d-inline-flex align-items-center gap-1">
+                          <Calendar size={12} className="text-danger" />
+                          {selectedMember.createdAt
+                            ? new Date(selectedMember.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                            : 'N/A'}
+                        </strong>
+                      </div>
+                      <div className="col-12 pt-1 border-top">
+                        <span className="text-muted d-block" style={{ fontSize: '11px' }}>Full Address</span>
+                        <strong className="text-dark text-break">{selectedMember.business?.address || 'N/A'}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="d-flex justify-content-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedMember(null)}
+                  className="btn btn-dark px-4 py-2 rounded-3 fw-semibold"
+                  style={{ fontSize: '13px' }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
       {/* CSS STYLES */}
       <style>{`
@@ -447,6 +671,30 @@ const BatchManagement = () => {
         .batch-member-row {
           border-color: #f1f5f9 !important;
           background-color: #ffffff;
+        }
+
+        .batch-member-modal-backdrop {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100dvh;
+          background: rgba(15, 23, 42, 0.6);
+          backdrop-filter: blur(5px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+          padding: 16px;
+        }
+
+        .batch-member-modal-card {
+          width: 100%;
+          max-width: 560px;
+          background: #ffffff;
+          border-radius: 18px;
+          overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         .cursor-pointer { cursor: pointer; }

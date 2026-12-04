@@ -343,9 +343,6 @@ const MembershipRequests = () => {
                               </button>
                             </>
                           )}
-                          <button onClick={() => handleSendMessage(user)} className="btn btn-white action-btn-secondary w-100 py-2 rounded-3 text-dark border fw-medium d-flex align-items-center justify-content-center gap-2">
-                            <Send size={16} /> Send Message
-                          </button>
                           <button onClick={() => handleDownloadPDF(user)} className="btn btn-white action-btn-secondary w-100 py-2 rounded-3 text-dark border fw-medium d-flex align-items-center justify-content-center gap-2">
                             <Download size={16} /> Download Form
                           </button>

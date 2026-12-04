@@ -472,7 +472,7 @@ const BusinessManagement = () => {
                 </span>
               </div>
               
-              <div className="biz-meta-grid mb-3.5">
+              <div className="biz-meta-grid">
                 <div className="biz-meta-item">
                   <span className="biz-meta-label">Owner</span>
                   <span className="biz-meta-val">{b.business?.fullName || b.fullName || b.username || 'N/A'}</span>
@@ -491,13 +491,41 @@ const BusinessManagement = () => {
                 </div>
               </div>
 
-              <div className="biz-mobile-actions d-flex gap-2">
-                <button type="button" className="btn btn-sm btn-white border flex-grow-1 fw-semibold py-2 d-inline-flex align-items-center justify-content-center gap-1.5 rounded-3 text-dark" style={{ fontSize: '12.5px' }} onClick={() => { setSelectedBusiness(b); setViewModalOpen(true); }}><Eye size={14}/> View</button>
-                <button type="button" className="btn btn-sm btn-white border flex-grow-1 fw-semibold py-2 d-inline-flex align-items-center justify-content-center gap-1.5 rounded-3 text-dark" style={{ fontSize: '12.5px' }} onClick={() => { setSelectedBusiness(b); setEditFormData({ businessId: b.business?.id, businessName: b.business?.businessName, category: b.business?.categoryName, fullName: b.business?.fullName, phone: b.business?.phone, city: b.business?.city, status: b.status }); setEditModalOpen(true); }}><Edit size={14}/> Edit</button>
+              <div className="biz-mobile-actions">
+                <button
+                  type="button"
+                  className="btn biz-mob-btn biz-mob-btn-neutral"
+                  onClick={() => { setSelectedBusiness(b); setViewModalOpen(true); }}
+                >
+                  <Eye size={14} />
+                  <span>View</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn biz-mob-btn biz-mob-btn-neutral"
+                  onClick={() => { setSelectedBusiness(b); setEditFormData({ businessId: b.business?.id, businessName: b.business?.businessName, category: b.business?.categoryName, fullName: b.business?.fullName, phone: b.business?.phone, city: b.business?.city, status: b.status }); setEditModalOpen(true); }}
+                >
+                  <Edit size={14} />
+                  <span>Edit</span>
+                </button>
                 {b.status === 'approved' ? (
-                    <button type="button" className="btn btn-sm btn-outline-danger flex-grow-1 fw-semibold py-2 d-inline-flex align-items-center justify-content-center gap-1.5 rounded-3" style={{ fontSize: '12.5px' }} onClick={() => handleUpdateStatus(b.id, 'suspended')}><Pause size={14}/> Suspend</button>
+                  <button
+                    type="button"
+                    className="btn biz-mob-btn biz-mob-btn-danger"
+                    onClick={() => handleUpdateStatus(b.id, 'suspended')}
+                  >
+                    <Pause size={14} />
+                    <span>Suspend</span>
+                  </button>
                 ) : (
-                    <button type="button" className="btn btn-sm btn-outline-success flex-grow-1 fw-semibold py-2 d-inline-flex align-items-center justify-content-center gap-1.5 rounded-3" style={{ fontSize: '12.5px' }} onClick={() => handleUpdateStatus(b.id, 'approved')}><Play size={14}/> Activate</button>
+                  <button
+                    type="button"
+                    className="btn biz-mob-btn biz-mob-btn-success"
+                    onClick={() => handleUpdateStatus(b.id, 'approved')}
+                  >
+                    <Play size={14} />
+                    <span>Activate</span>
+                  </button>
                 )}
               </div>
             </div>
@@ -823,9 +851,70 @@ const BusinessManagement = () => {
           text-overflow: ellipsis;
         }
 
-        .biz-mobile-actions .btn {
-          background-color: #ffffff;
-          border-color: #cbd5e1 !important;
+        .biz-mobile-actions {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-top: 14px;
+          padding-top: 14px;
+          border-top: 1px dashed #e2e8f0;
+        }
+
+        .biz-mob-btn {
+          width: 100%;
+          height: 38px;
+          padding: 0 10px;
+          border-radius: 10px !important;
+          font-size: 12.5px;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          white-space: nowrap;
+          transition: all 0.18s ease;
+        }
+
+        .biz-mob-btn svg {
+          flex-shrink: 0;
+        }
+
+        .biz-mob-btn-neutral {
+          background-color: #ffffff !important;
+          color: #0f172a !important;
+          border: 1px solid #cbd5e1 !important;
+        }
+
+        .biz-mob-btn-neutral:hover,
+        .biz-mob-btn-neutral:active {
+          background-color: #f8fafc !important;
+          border-color: #94a3b8 !important;
+        }
+
+        .biz-mob-btn-danger {
+          background-color: #fff5f5 !important;
+          color: #dc3545 !important;
+          border: 1px solid #fecdd3 !important;
+        }
+
+        .biz-mob-btn-danger:hover,
+        .biz-mob-btn-danger:active {
+          background-color: #dc3545 !important;
+          color: #ffffff !important;
+          border-color: #dc3545 !important;
+        }
+
+        .biz-mob-btn-success {
+          background-color: #f0fdf4 !important;
+          color: #16a34a !important;
+          border: 1px solid #bbf7d0 !important;
+        }
+
+        .biz-mob-btn-success:hover,
+        .biz-mob-btn-success:active {
+          background-color: #16a34a !important;
+          color: #ffffff !important;
+          border-color: #16a34a !important;
         }
 
         /* Table Styles */

@@ -92,19 +92,13 @@ const JoinModal = ({ isOpen, onClose, defaultMode = 'register' }) => {
 
   const isValidEmailFormat = (email) => {
     const trimmed = String(email || '').trim().toLowerCase();
-    // Standard strict email regex (e.g., user@gmail.com)
+    // Standard email format: valid name before @, valid domain + extension after @
     const emailRegex = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
     if (!emailRegex.test(trimmed)) return false;
 
-    const [localPart, domain] = trimmed.split('@');
+    const [localPart] = trimmed.split('@');
     if (localPart.startsWith('.') || localPart.endsWith('.') || localPart.includes('..')) {
       return false;
-    }
-
-    // Gmail-specific check: 6 to 30 chars, only letters/numbers/dots allowed
-    if (domain === 'gmail.com') {
-      const gmailRegex = /^[a-z0-9.]{6,30}$/;
-      if (!gmailRegex.test(localPart)) return false;
     }
 
     return true;

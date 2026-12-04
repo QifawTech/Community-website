@@ -18,6 +18,27 @@ const AdminDashboard = () => {
   const [chartScope, setChartScope] = useState('selected'); // 'selected' | 'all'
 
   useEffect(() => {
+    const scrollToTopNow = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
+      document.querySelectorAll('main, .admin-main, .content, [class*="content"], [class*="main"]').forEach((el) => {
+        if (el.scrollTop > 0) el.scrollTop = 0;
+      });
+    };
+
+    scrollToTopNow();
+    const rafId = requestAnimationFrame(scrollToTopNow);
+    const timerId = setTimeout(scrollToTopNow, 120);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+    };
+  }, [loading]);
+
+  useEffect(() => {
     const fetchStats = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/admin/dashboard-stats`);
